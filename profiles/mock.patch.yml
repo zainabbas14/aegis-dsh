@@ -1,0 +1,26 @@
+# Test-only overlay: adds a local mock route and selects it.
+# Apply AFTER aegis.patch.yml:  --patch ./profiles/aegis.patch.yml --patch ./profiles/mock.patch.yml
+# Used by scripts/test-mock.sh so the plugin + tool-calling loop is tested with no network and no keys.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      aegis-mock:
+        displayName: Aegis mock
+        apiKeyEnv: AEGIS_MOCK_KEY
+        api: openai-completions
+        baseURL: !!js "'http://127.0.0.1:' + (process.env.MOCK_PORT ?? '18080') + '/v1'"
+        retryPolicy:
+          mode: normal
+          maxRetries: 0
+        models:
+          - id: mock-model
+            name: Mock model
+            contextWindow: 32000
+            maxTokens: 4096
+            reasoningEfforts: false
+
+- id: agent-default-model
+  config:
+    provider: aegis-mock
+    model: mock-model

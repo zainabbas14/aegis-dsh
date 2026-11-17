@@ -1,0 +1,42 @@
+# Aegis-DSH overlay for the shipped `headless` profile.
+# Usage:  dsh headless --patch ./profiles/aegis.patch.yml "<task>"
+#
+# - Adds two free-tier model routes (OpenRouter, Groq). Keys come from env vars,
+#   never from this file: OPENROUTER_API_KEY, GROQ_API_KEY (see .env.example).
+# - Selects the default model from AEGIS_PROVIDER / AEGIS_MODEL.
+# - Mounts the M0 hello-world plugin.
+# No Claude subscription credentials are used anywhere (see docs/adr/ADR-001).
+
+- id: llm-pi-ai
+  config:
+    providers:
+      openrouter:
+        apiKeyEnv: OPENROUTER_API_KEY
+        retryPolicy:
+          mode: normal
+          maxRetries: 2
+        models:
+          # Free variant; not in the installed catalog, so capacity is declared here.
+          - id: deepseek/deepseek-v4-flash:free
+            name: DeepSeek V4 Flash (free)
+            contextWindow: 1000000
+            maxTokens: 32000
+          # Catch-all free router, used only as a last-resort fallback.
+          - id: openrouter/free
+      groq:
+        apiKeyEnv: GROQ_API_KEY
+        retryPolicy:
+          mode: normal
+          maxRetries: 2
+        models:
+          - id: openai/gpt-oss-120b
+          - id: openai/gpt-oss-20b
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AEGIS_PROVIDER ?? 'openrouter'
+    model: !!js process.env.AEGIS_MODEL ?? 'deepseek/deepseek-v4-flash:free'
+
+- insert:
+    - id: aegis-hello
+      name: ../plugins/hello-tool/lib/index.js

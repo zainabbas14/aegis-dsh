@@ -1,0 +1,10 @@
+{
+  "name": "@aegis-dsh/hello-tool",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "engines": {
+    "dsh": "0.2.2-rc.1"
+  }
+}
