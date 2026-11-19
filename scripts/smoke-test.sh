@@ -42,6 +42,10 @@ for t in "${TARGETS[@]}"; do
   fi
   export AEGIS_PROVIDER=$prov AEGIS_MODEL=$model
   slug=$(echo "$prov-$model" | tr '/:' '__')
+  # Groq free tier is 8K tokens/min per model and one dsh request is ~4-6K tokens:
+  # start each Groq test with a fresh minute window.
+  pause() { [ "$prov" = groq ] && { echo "  waiting 65s for Groq's per-minute token window..."; sleep 65; } || true; }
+  pause
   start=$(date +%s)
 
   # A. tool calling
@@ -50,6 +54,7 @@ for t in "${TARGETS[@]}"; do
   if echo "$outA" | grep -q "aegis-hello@0.0.1"; then A=PASS; else A=FAIL; fi
   echo "$outA" > "results/$slug-A.out.txt"
 
+  pause
   # B. coding loop
   wb=$(mktemp -d); cp -r fixtures/m0-coding/. "$wb/"
   (cd "$wb" && git init -q && git add -A && git -c user.email=a@b -c user.name=aegis commit -qm base)

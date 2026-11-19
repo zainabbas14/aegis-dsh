@@ -12,9 +12,16 @@
     providers:
       openrouter:
         apiKeyEnv: OPENROUTER_API_KEY
+        # Required: the :free model is not in the installed catalog, so dsh needs the wire protocol.
+        api: openai-completions
+        baseURL: https://openrouter.ai/api/v1
+        # Free tier: 20 req/min. Back off long enough for a minute window to reset.
         retryPolicy:
           mode: normal
-          maxRetries: 2
+          maxRetries: 5
+          backoff:
+            initialDelayMs: 4000
+            maxDelayMs: 30000
         models:
           # Free variant; not in the installed catalog, so capacity is declared here.
           - id: deepseek/deepseek-v4-flash:free
@@ -25,9 +32,14 @@
           - id: openrouter/free
       groq:
         apiKeyEnv: GROQ_API_KEY
+        # Free tier: 8,000 tokens/min per model, and one dsh request is ~4-6K tokens,
+        # so the second call in a minute is usually throttled. Wait out the window.
         retryPolicy:
           mode: normal
-          maxRetries: 2
+          maxRetries: 6
+          backoff:
+            initialDelayMs: 5000
+            maxDelayMs: 30000
         models:
           - id: openai/gpt-oss-120b
           - id: openai/gpt-oss-20b
