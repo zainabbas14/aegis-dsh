@@ -9,7 +9,9 @@ providers:
     requests_per_day: 50          # 1000/day only after a one-time $10 credit purchase
     verified: null
     models:
-      fixer: deepseek/deepseek-v4-flash:free
+      # deepseek/deepseek-v4-flash:free withdrawn 2026-11-19 (404: paid slug only)
+      fixer_candidates: [nvidia/nemotron-3-ultra-550b-a55b:free, cohere/north-mini-code:free]
+      reserve: google/gemma-4-31b-it:free
       last_resort: openrouter/free
   groq:
     key_env: GROQ_API_KEY
@@ -18,7 +20,7 @@ providers:
       openai/gpt-oss-120b:
         requests_per_minute: 30
         requests_per_day: 1000
-        tokens_per_minute: 8000
+        tokens_per_minute: 8000      # confirmed by a 429 on 2026-11-19
         tokens_per_day: 200000
         verified: null
       openai/gpt-oss-20b:
@@ -29,5 +31,6 @@ providers:
 
 routing:
   triage: [rules, groq/openai/gpt-oss-20b, groq/openai/gpt-oss-120b]
-  fixer: [openrouter/deepseek/deepseek-v4-flash:free, groq/openai/gpt-oss-120b, openrouter/openrouter/free]
+  # M0 result: both Groq gpt-oss models passed; OpenRouter candidates pending smoke test
+  fixer: [groq/openai/gpt-oss-120b, groq/openai/gpt-oss-20b, openrouter/openrouter/free]
   reserve_fraction: 0.1   # keep 10% of each daily budget for manual reruns

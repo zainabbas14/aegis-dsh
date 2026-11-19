@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # M0 live smoke test — run on YOUR machine (WSL2) with your own free-tier keys in .env.
-# Costs: a handful of free requests per target (well under 1 day of quota).
+# Costs: roughly 10-20 free requests per target. OpenRouter free models share ~50 requests/day,
+# so rerun only what you need, e.g.  bash scripts/smoke-test.sh openrouter
 #
 # For each target model it checks two things:
 #   A. tool calling: the model calls the aegis_ping tool and reports its output
@@ -19,7 +20,8 @@ mkdir -p results
 
 # provider|model|key env var
 TARGETS=(
-  "openrouter|deepseek/deepseek-v4-flash:free|OPENROUTER_API_KEY"
+  "openrouter|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY"
+  "openrouter|cohere/north-mini-code:free|OPENROUTER_API_KEY"
   "groq|openai/gpt-oss-120b|GROQ_API_KEY"
   "groq|openai/gpt-oss-20b|GROQ_API_KEY"
 )

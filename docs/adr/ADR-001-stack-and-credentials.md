@@ -17,8 +17,11 @@ Harness (dsh) is a developer preview with expected breaking changes.
 2. **Model routes** go through dsh's `llm-pi-ai` adapter, which ships `openrouter` and `groq`
    as known providers. Keys are read from environment variables (`apiKeyEnv`); no key is
    written into any config file.
-   - Fixer: OpenRouter `deepseek/deepseek-v4-flash:free` (declared by hand: the `:free` id
-     is not in the installed catalog).
+   - Fixer: Groq `openai/gpt-oss-120b`, then `gpt-oss-20b` (both passed the M0 smoke test on
+     2026-11-19). OpenRouter `:free` candidates (`nvidia/nemotron-3-ultra-550b-a55b:free`,
+     `cohere/north-mini-code:free`) are declared by hand, since they are not in the installed
+     catalog. `deepseek/deepseek-v4-flash:free` was the original choice but was withdrawn on
+     2026-11-19 (OpenRouter now returns 404 and offers only the paid slug).
    - Triage and fallback: Groq `openai/gpt-oss-20b` and `openai/gpt-oss-120b`.
      `llama-3.1-8b-instant` is excluded: removed from Groq's free and developer tiers on
      2026-08-16, and absent from dsh's bundled Groq catalog.

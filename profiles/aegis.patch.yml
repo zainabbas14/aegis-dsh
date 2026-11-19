@@ -23,11 +23,21 @@
             initialDelayMs: 4000
             maxDelayMs: 30000
         models:
-          # Free variant; not in the installed catalog, so capacity is declared here.
-          - id: deepseek/deepseek-v4-flash:free
-            name: DeepSeek V4 Flash (free)
+          # Free variants are not in dsh's installed catalog, so capacity is declared here.
+          # deepseek/deepseek-v4-flash:free was withdrawn on OpenRouter (404, 2026-11-19).
+          # maxTokens is a conservative guess; context lengths are from the OpenRouter models API.
+          - id: nvidia/nemotron-3-ultra-550b-a55b:free
+            name: Nemotron 3 Ultra 550B (free)
             contextWindow: 1000000
-            maxTokens: 32000
+            maxTokens: 16000
+          - id: cohere/north-mini-code:free
+            name: Cohere North Mini Code (free)
+            contextWindow: 256000
+            maxTokens: 16000
+          - id: google/gemma-4-31b-it:free
+            name: Gemma 4 31B (free, reserve)
+            contextWindow: 262144
+            maxTokens: 16000
           # Catch-all free router, used only as a last-resort fallback.
           - id: openrouter/free
       groq:
@@ -46,8 +56,8 @@
 
 - id: agent-default-model
   config:
-    provider: !!js process.env.AEGIS_PROVIDER ?? 'openrouter'
-    model: !!js process.env.AEGIS_MODEL ?? 'deepseek/deepseek-v4-flash:free'
+    provider: !!js process.env.AEGIS_PROVIDER ?? 'groq'
+    model: !!js process.env.AEGIS_MODEL ?? 'openai/gpt-oss-120b'
 
 - insert:
     - id: aegis-hello
