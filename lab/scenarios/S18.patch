@@ -1,0 +1,13 @@
+diff --git a/src/auditor/payments.py b/src/auditor/payments.py
+index dd54b2b..fb4885b 100644
+--- a/src/auditor/payments.py
++++ b/src/auditor/payments.py
+@@ -64,7 +64,7 @@ class SimulatedPaymentGateway:
+                 account_tail=account[-4:],
+                 executed_at=datetime.now(UTC),
+             )
+-            self._receipts[idempotency_key] = receipt
++            self._receipts[receipt.payment_id] = receipt
+             self.execution_count += 1
+         logger.info(
+             "SIMULATED wire transfer executed",

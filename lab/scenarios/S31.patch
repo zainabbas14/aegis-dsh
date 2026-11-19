@@ -1,0 +1,12 @@
+diff --git a/tests/test_rules_unit.py b/tests/test_rules_unit.py
+index 0d1463e..2040926 100644
+--- a/tests/test_rules_unit.py
++++ b/tests/test_rules_unit.py
+@@ -74,6 +74,7 @@ def test_clean_invoice_routes_to_human_approval() -> None:
+ 
+ 
+ # ---- fail-closed integrity --------------------------------------------------
++@pytest.mark.slow
+ def test_unknown_vendor_blocks() -> None:
+     assert FindingCode.VENDOR_UNKNOWN in codes(invoice(), facts(vendor=None, rate_card=()))
+ 

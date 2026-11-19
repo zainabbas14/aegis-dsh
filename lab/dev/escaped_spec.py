@@ -1,0 +1,38 @@
+"""Mutations the target's CI does NOT catch (all stages green). Kept as test-gap findings,
+not as CI scenarios. Same format as scenarios_spec.py."""
+
+from scenarios_spec import ALOG, AUTH, E, ENUMS, NORM, PAY, ed  # noqa: F401
+
+ESCAPED: list[dict] = [
+    dict(id="S07", category="logic", fails=["test"], difficulty="hard",
+         title="Remit-to check compares only the last 4 characters of the account",
+         commit_message="rules: compare masked account tails, consistent with logging",
+         edits=[ed(E, "if facts.vendor is not None and inv.remit_account != facts.vendor.remit_account:",
+                   "if facts.vendor is not None and inv.remit_account[-4:] != facts.vendor.remit_account[-4:]:")]),
+    dict(id="S08", category="logic", fails=["test"], difficulty="medium",
+         title="PO budget check compares the pre-tax subtotal instead of the invoice total",
+         commit_message="rules: budget POs on net amounts",
+         edits=[ed(E, "    if inv.total > po.remaining:", "    if inv.subtotal > po.remaining:")]),
+    dict(id="S10", category="logic", fails=["test"], difficulty="medium",
+         title="Ambiguous rate-card descriptions resolve to the first candidate instead of escalating",
+         commit_message="rules: resolve descriptions to the best available match",
+         edits=[ed(E, "return candidates[0] if len(candidates) == 1 else None",
+                   "return candidates[0] if candidates else None")]),
+    dict(id="S11", category="logic", fails=["test"], difficulty="hard",
+         title="Description normaliser drops digits, so numbered items collide",
+         commit_message="rules: normalise descriptions more aggressively",
+         edits=[ed(E, 're.sub(r"[^a-z0-9]+", " ", text.lower())', 're.sub(r"[^a-z]+", " ", text.lower())')]),
+    dict(id="S13", category="logic", fails=["test"], difficulty="medium",
+         title="Findings sorted by message only, changing deterministic output order",
+         commit_message="rules: sort findings by message for nicer reports",
+         edits=[ed(E, "key=lambda f: (f.code.value, f.message)", "key=lambda f: f.message")]),
+    dict(id="S19", category="logic", fails=["test"], difficulty="easy",
+         title="Role check requires all roles instead of any",
+         commit_message="auth: stricter role matching",
+         edits=[ed(AUTH, "if roles and not (principal.roles & set(roles)):",
+                   "if roles and not set(roles) <= principal.roles:")]),
+    dict(id="S37", category="logic", fails=["test"], difficulty="medium",
+         title="Audit entries skip the JSON round-trip, so stored values differ from hashed ones",
+         commit_message="audit: avoid redundant serialisation",
+         edits=[ed(ALOG, "    details = json.loads(json.dumps(details, default=str))\n    outcome = json.loads(json.dumps(outcome, default=str))\n", "")]),
+]

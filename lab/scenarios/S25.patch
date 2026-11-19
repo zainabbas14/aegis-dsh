@@ -1,0 +1,12 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..2e58dbd 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -14,6 +14,7 @@ logged inputs alone - which is what an auditor will ask for.
+ from __future__ import annotations
+ 
+ import logging
++import os
+ import re
+ from collections.abc import Callable, Iterable
+ from datetime import timedelta

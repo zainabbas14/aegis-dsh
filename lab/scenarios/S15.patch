@@ -1,0 +1,13 @@
+diff --git a/src/auditor/agents/normalize.py b/src/auditor/agents/normalize.py
+index 6f2fa46..7b1c278 100644
+--- a/src/auditor/agents/normalize.py
++++ b/src/auditor/agents/normalize.py
+@@ -15,7 +15,7 @@ def clean_money(value: str) -> str:
+ 
+ 
+ def money_renderings(value: Decimal) -> set[str]:
+-    return {f"{value:,.2f}", f"{value:.2f}"}
++    return {f"{value:.2f}"}
+ 
+ 
+ def date_renderings(d: date) -> set[str]:

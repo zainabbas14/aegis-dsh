@@ -1,0 +1,13 @@
+diff --git a/src/auditor/auth.py b/src/auditor/auth.py
+index 29028d7..099c177 100644
+--- a/src/auditor/auth.py
++++ b/src/auditor/auth.py
+@@ -29,7 +29,7 @@ from pydantic import BaseModel, ConfigDict
+ 
+ logger = logging.getLogger(__name__)
+ 
+-MIN_KEY_LENGTH = 16
++MIN_KEY_LENGTH = 8
+ MIN_PROD_KEY_LENGTH = 24
+ 
+ 

@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..746b13d 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -60,7 +60,7 @@ def gather_facts(inv: ExtractedInvoice, ledger: LedgerReader, cfg: RuleConfig |
+         rate_card=ledger.rate_card(vendor.contract_ref) if vendor.contract_ref else (),
+         same_number_payments=ledger.payments_by_invoice_number(vendor.vendor_id, inv.invoice_number),
+         same_amount_payments=ledger.payments_by_amount(
+-            vendor.vendor_id, inv.total, inv.invoice_date - window, inv.invoice_date + window
++            vendor.vendor_id, inv.total, inv.invoice_date, inv.invoice_date + window
+         ),
+     )
+ 

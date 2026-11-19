@@ -1,0 +1,17 @@
+diff --git a/src/auditor/domain/enums.py b/src/auditor/domain/enums.py
+index 58ae2a0..ac90e48 100644
+--- a/src/auditor/domain/enums.py
++++ b/src/auditor/domain/enums.py
+@@ -71,10 +71,10 @@ BUSINESS_FINDINGS: frozenset[FindingCode] = frozenset(
+ def verdict_for(codes: frozenset[FindingCode] | set[FindingCode]) -> Verdict:
+     """The only place a verdict is derived. Worst severity wins."""
+     severities = {SEVERITY[c] for c in codes}
+-    if Severity.BLOCK in severities:
+-        return Verdict.BLOCK
+     if Severity.REVIEW in severities:
+         return Verdict.REVIEW
++    if Severity.BLOCK in severities:
++        return Verdict.BLOCK
+     return Verdict.APPROVE_PENDING_HUMAN
+ 
+ 

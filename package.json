@@ -6,7 +6,10 @@
     "build": "tsc -p plugins/hello-tool",
     "test:mock": "bash scripts/test-mock.sh",
     "smoke": "bash scripts/smoke-test.sh",
-    "setup": "bash scripts/setup-wsl.sh"
+    "setup": "bash scripts/setup-wsl.sh",
+    "lab:setup": "python3 lab/lab.py setup",
+    "lab:list": "python3 lab/lab.py list",
+    "lab:verify": "python3 lab/lab.py verify"
   },
   "license": "MIT",
   "dependencies": {

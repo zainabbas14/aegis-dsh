@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..a697709 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -129,7 +129,7 @@ def resolve_rate_entry(line: ExtractedLineItem, rate_card: tuple[RateCardEntry,
+ def check_rates(inv: ExtractedInvoice, facts: LedgerFacts) -> Iterable[Finding]:
+     if facts.vendor is None:
+         return
+-    if not facts.rate_card:
++    if facts.rate_card is None:
+         yield Finding(
+             code=FindingCode.NO_CONTRACT,
+             message=f"No contract rate card on file for {facts.vendor.legal_name}; prices cannot be verified.",

@@ -1,0 +1,13 @@
+diff --git a/src/auditor/domain/enums.py b/src/auditor/domain/enums.py
+index 58ae2a0..b0f5812 100644
+--- a/src/auditor/domain/enums.py
++++ b/src/auditor/domain/enums.py
+@@ -47,7 +47,7 @@ SEVERITY: MappingProxyType[FindingCode, Severity] = MappingProxyType(
+         FindingCode.POSSIBLE_DUPLICATE: Severity.REVIEW,
+         FindingCode.ARITHMETIC_MISMATCH: Severity.BLOCK,
+         FindingCode.PO_BUDGET_EXCEEDED: Severity.BLOCK,
+-        FindingCode.REMIT_TO_MISMATCH: Severity.BLOCK,
++        FindingCode.REMIT_TO_MISMATCH: Severity.REVIEW,
+         FindingCode.VENDOR_UNKNOWN: Severity.BLOCK,
+         FindingCode.PO_UNKNOWN: Severity.BLOCK,
+         FindingCode.PO_VENDOR_MISMATCH: Severity.BLOCK,

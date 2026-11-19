@@ -1,0 +1,13 @@
+diff --git a/src/auditor/auth.py b/src/auditor/auth.py
+index 29028d7..0e66a95 100644
+--- a/src/auditor/auth.py
++++ b/src/auditor/auth.py
+@@ -53,7 +53,7 @@ def _digest(key: str) -> str:
+ 
+ def parse_api_keys(raw: str, *, production: bool = False) -> dict[str, Principal]:
+     """``id:role[+role]:key`` entries, comma-separated -> {sha256(key): Principal}. Raises ValueError."""
+-    principals: dict[str, Principal] = {}
++    principals: dict[str, str] = {}
+     seen_ids: set[str] = set()
+     for i, entry in enumerate(e.strip() for e in raw.split(",") if e.strip()):
+         parts = entry.split(":", 2)

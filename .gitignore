@@ -7,3 +7,4 @@ results/*.txt
 results/*.diff
 plugins/*/lib/
 __pycache__/
+.lab/

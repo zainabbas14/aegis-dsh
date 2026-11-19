@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..1067899 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -199,7 +199,7 @@ def check_purchase_order(inv: ExtractedInvoice, facts: LedgerFacts) -> Iterable[
+             evidence={"po_number": inv.po_number},
+         )
+         return
+-    if facts.vendor is not None and po.vendor_id != facts.vendor.vendor_id:
++    if facts.vendor is not None and po.vendor_id == facts.vendor.vendor_id:
+         yield Finding(
+             code=FindingCode.PO_VENDOR_MISMATCH,
+             message=f"PO {po.po_number} belongs to vendor {po.vendor_id}, not {facts.vendor.vendor_id}.",

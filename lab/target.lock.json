@@ -1,0 +1,5 @@
+{
+  "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+  "commit": "a8150356ce0526a6b807767623b960ad8e5c5069",
+  "note": "v1.0.0. Bump only between milestones; regenerate and re-verify every scenario patch when you do."
+}

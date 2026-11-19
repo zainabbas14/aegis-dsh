@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..bb44335 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -144,7 +144,7 @@ def check_rates(inv: ExtractedInvoice, facts: LedgerFacts) -> Iterable[Finding]:
+                 message=f"Line {i} ('{ln.description}') could not be matched to the contract rate card.",
+                 evidence={"line": str(i), "description": ln.description, "item_code": ln.item_code or ""},
+             )
+-        elif ln.unit_price > entry.max_unit_price:
++        elif ln.unit_price >= entry.max_unit_price:
+             over = (ln.unit_price - entry.max_unit_price) * ln.quantity
+             yield Finding(
+                 code=FindingCode.RATE_EXCEEDS_CONTRACT,

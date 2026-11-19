@@ -1,0 +1,409 @@
+[
+  {
+    "id": "S01",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Rate ceiling check uses >= so billing exactly at the contract ceiling is flagged",
+    "commit_message": "rules: treat the contract ceiling as exclusive",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S02",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Near-duplicate window only looks forward from the invoice date",
+    "commit_message": "rules: tighten near-duplicate lookup window",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S03",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Line arithmetic is rounded to 0.1 instead of cents, hiding small mismatches",
+    "commit_message": "rules: round line totals before comparing",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S04",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Subtotal check only fires when the lines exceed the subtotal, missing inflated headers",
+    "commit_message": "rules: only flag subtotals the lines overshoot",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S05",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "verdict_for checks REVIEW before BLOCK, so a mixed invoice is only reviewed",
+    "commit_message": "domain: reorder verdict precedence for readability",
+    "files": [
+      "src/auditor/domain/enums.py"
+    ]
+  },
+  {
+    "id": "S06",
+    "category": "logic",
+    "fails": [
+      "test",
+      "fixtures"
+    ],
+    "difficulty": "easy",
+    "title": "Remit-to mismatch (bank-detail change) downgraded from BLOCK to REVIEW",
+    "commit_message": "domain: reduce false blocks on vendor bank updates",
+    "files": [
+      "src/auditor/domain/enums.py"
+    ]
+  },
+  {
+    "id": "S09",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "PO vendor mismatch condition inverted",
+    "commit_message": "rules: simplify PO ownership check",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S12",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Exact duplicate no longer suppresses the near-duplicate finding",
+    "commit_message": "rules: report every duplicate signal",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S14",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Money cleaner no longer strips thousands separators",
+    "commit_message": "parser: keep separators, Decimal handles them",
+    "files": [
+      "src/auditor/agents/normalize.py"
+    ]
+  },
+  {
+    "id": "S15",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Money renderings omit the comma-grouped form, so grounding fails on printed totals",
+    "commit_message": "parser: one canonical money rendering",
+    "files": [
+      "src/auditor/agents/normalize.py"
+    ]
+  },
+  {
+    "id": "S16",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Date renderings drop the ISO form",
+    "commit_message": "parser: prefer human date formats",
+    "files": [
+      "src/auditor/agents/normalize.py"
+    ]
+  },
+  {
+    "id": "S17",
+    "category": "logic",
+    "fails": [
+      "lint",
+      "test"
+    ],
+    "difficulty": "hard",
+    "title": "Audit-chain verification ignores the entry hash, so edited entries pass",
+    "commit_message": "audit: avoid recomputing hashes on every verify",
+    "files": [
+      "src/auditor/audit_log.py"
+    ]
+  },
+  {
+    "id": "S18",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Payment receipts stored by payment id, breaking idempotent replays",
+    "commit_message": "payments: index receipts by payment id",
+    "files": [
+      "src/auditor/payments.py"
+    ]
+  },
+  {
+    "id": "S20",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Duplicate principal ids are compared case-sensitively",
+    "commit_message": "auth: compare principal ids exactly",
+    "files": [
+      "src/auditor/auth.py"
+    ]
+  },
+  {
+    "id": "S21",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "Placeholder keys accepted in production",
+    "commit_message": "auth: drop redundant placeholder check",
+    "files": [
+      "src/auditor/auth.py"
+    ]
+  },
+  {
+    "id": "S22",
+    "category": "type",
+    "fails": [
+      "type"
+    ],
+    "difficulty": "easy",
+    "title": "_fmt annotated as returning int",
+    "commit_message": "rules: annotate formatter",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S23",
+    "category": "type",
+    "fails": [
+      "type"
+    ],
+    "difficulty": "easy",
+    "title": "principals dict annotated with str values",
+    "commit_message": "auth: annotate principal map",
+    "files": [
+      "src/auditor/auth.py"
+    ]
+  },
+  {
+    "id": "S24",
+    "category": "type",
+    "fails": [
+      "type",
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "InMemoryAuditLog.verify returns bool, breaking the AuditLog protocol",
+    "commit_message": "audit: verify returns a plain flag",
+    "files": [
+      "src/auditor/audit_log.py"
+    ]
+  },
+  {
+    "id": "S25",
+    "category": "lint",
+    "fails": [
+      "lint"
+    ],
+    "difficulty": "easy",
+    "title": "Unused import in the rules engine",
+    "commit_message": "rules: prep for env-configurable windows",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S26",
+    "category": "lint",
+    "fails": [
+      "lint"
+    ],
+    "difficulty": "easy",
+    "title": "assert used for input validation in payments (ruff S101)",
+    "commit_message": "payments: guard against non-positive amounts",
+    "files": [
+      "src/auditor/payments.py"
+    ]
+  },
+  {
+    "id": "S27",
+    "category": "lint",
+    "fails": [
+      "lint"
+    ],
+    "difficulty": "easy",
+    "title": "Unformatted code (ruff format --check)",
+    "commit_message": "payments: tidy constructor",
+    "files": [
+      "src/auditor/payments.py"
+    ]
+  },
+  {
+    "id": "S28",
+    "category": "data",
+    "fails": [
+      "fixtures"
+    ],
+    "difficulty": "hard",
+    "title": "Golden scenario S06 repriced so it no longer exceeds the PO budget",
+    "commit_message": "fixtures: update pallet rack price to current list",
+    "files": [
+      "tests/mock_data/fixtures.py"
+    ]
+  },
+  {
+    "id": "S29",
+    "category": "fixtures",
+    "fails": [
+      "fixtures"
+    ],
+    "difficulty": "medium",
+    "title": "Invoice body font changed without regenerating committed PDFs",
+    "commit_message": "render: larger body text for readability",
+    "files": [
+      "tests/mock_data/render_invoices.py"
+    ]
+  },
+  {
+    "id": "S30",
+    "category": "flaky",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "hard",
+    "title": "Report summary joins finding codes from a set: order depends on PYTHONHASHSEED",
+    "commit_message": "rules: one-line finding summary for notifications",
+    "files": [
+      "src/auditor/rules/engine.py",
+      "tests/test_rules_unit.py"
+    ]
+  },
+  {
+    "id": "S33",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "Missing-contract check tests for None, so an empty rate card skips the price check",
+    "commit_message": "rules: rate card may be absent rather than empty",
+    "files": [
+      "src/auditor/rules/engine.py"
+    ]
+  },
+  {
+    "id": "S34",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "medium",
+    "title": "Payment receipt stores the full account number instead of its last 4 characters",
+    "commit_message": "payments: keep the account on the receipt for reconciliation",
+    "files": [
+      "src/auditor/payments.py"
+    ]
+  },
+  {
+    "id": "S35",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "hard",
+    "title": "Audit-chain verification advances with prev_hash instead of the entry hash",
+    "commit_message": "audit: walk the chain by stored links",
+    "files": [
+      "src/auditor/audit_log.py"
+    ]
+  },
+  {
+    "id": "S36",
+    "category": "logic",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "Minimum API key length lowered from 16 to 8",
+    "commit_message": "auth: allow shorter keys in dev",
+    "files": [
+      "src/auditor/auth.py"
+    ]
+  },
+  {
+    "id": "S38",
+    "category": "type",
+    "fails": [
+      "type"
+    ],
+    "difficulty": "medium",
+    "title": "Simulated gateway takes amount as float, no longer matching the PaymentGateway protocol",
+    "commit_message": "payments: accept float amounts from the API layer",
+    "files": [
+      "src/auditor/payments.py"
+    ]
+  },
+  {
+    "id": "S31",
+    "category": "config",
+    "fails": [
+      "test"
+    ],
+    "difficulty": "easy",
+    "title": "Unregistered pytest marker under --strict-markers",
+    "commit_message": "tests: tag the slow rule tests",
+    "files": [
+      "tests/test_rules_unit.py"
+    ]
+  },
+  {
+    "id": "S32",
+    "category": "deps",
+    "fails": [
+      "deps"
+    ],
+    "difficulty": "easy",
+    "title": "Dev requirement pinned to a mypy version that does not exist",
+    "commit_message": "deps: bump mypy",
+    "files": [
+      "requirements-dev.txt"
+    ]
+  }
+]

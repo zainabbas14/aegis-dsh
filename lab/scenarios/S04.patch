@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..4c62354 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -95,7 +95,7 @@ def check_arithmetic(inv: ExtractedInvoice, _: LedgerFacts) -> Iterable[Finding]
+                 evidence={"line": str(i), "computed": str(expected), "stated": str(ln.amount)},
+             )
+     line_sum = sum((ln.amount for ln in inv.line_items), Decimal("0"))
+-    if line_sum != inv.subtotal:
++    if line_sum > inv.subtotal:
+         yield Finding(
+             code=FindingCode.ARITHMETIC_MISMATCH,
+             message=f"Line items sum to {_fmt(line_sum)} but stated subtotal is {_fmt(inv.subtotal)} "

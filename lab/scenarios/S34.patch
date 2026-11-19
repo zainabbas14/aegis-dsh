@@ -1,0 +1,13 @@
+diff --git a/src/auditor/payments.py b/src/auditor/payments.py
+index dd54b2b..b65a5e0 100644
+--- a/src/auditor/payments.py
++++ b/src/auditor/payments.py
+@@ -61,7 +61,7 @@ class SimulatedPaymentGateway:
+                 vendor_id=vendor_id,
+                 amount=amount,
+                 currency=currency,
+-                account_tail=account[-4:],
++                account_tail=account,
+                 executed_at=datetime.now(UTC),
+             )
+             self._receipts[idempotency_key] = receipt

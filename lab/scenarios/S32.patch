@@ -1,0 +1,10 @@
+diff --git a/requirements-dev.txt b/requirements-dev.txt
+index f158de5..26152d0 100644
+--- a/requirements-dev.txt
++++ b/requirements-dev.txt
+@@ -5,4 +5,4 @@ reportlab==5.1.0
+ faker==40.52.0
+ pytest==9.2.0
+ ruff==0.17.4
+-mypy==2.4.1
++mypy==2.4.99

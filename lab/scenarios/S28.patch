@@ -1,0 +1,13 @@
+diff --git a/tests/mock_data/fixtures.py b/tests/mock_data/fixtures.py
+index 7ffb82e..9f8c945 100644
+--- a/tests/mock_data/fixtures.py
++++ b/tests/mock_data/fixtures.py
+@@ -401,7 +401,7 @@ SCENARIOS: tuple[Scenario, ...] = (
+             invoice_date=date(2026, 10, 23),
+             terms_days=45,
+             tax_rate=D("0.05"),
+-            lines=(_ln("PALLET_RACK", "Selective pallet rack bay", "10", "340.00"),),
++            lines=(_ln("PALLET_RACK", "Selective pallet rack bay", "10", "240.00"),),
+         ),
+         expected_verdict=Verdict.BLOCK,
+         expected_findings=frozenset({FindingCode.PO_BUDGET_EXCEEDED}),

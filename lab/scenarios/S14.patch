@@ -1,0 +1,13 @@
+diff --git a/src/auditor/agents/normalize.py b/src/auditor/agents/normalize.py
+index 6f2fa46..21b1c1b 100644
+--- a/src/auditor/agents/normalize.py
++++ b/src/auditor/agents/normalize.py
+@@ -7,7 +7,7 @@ import re
+ from datetime import date
+ from decimal import Decimal
+ 
+-_MONEY_JUNK = re.compile(r"[\s,$€£]|USD|PKR")
++_MONEY_JUNK = re.compile(r"[\s$€£]|USD|PKR")
+ 
+ 
+ def clean_money(value: str) -> str:

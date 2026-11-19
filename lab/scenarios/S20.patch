@@ -1,0 +1,13 @@
+diff --git a/src/auditor/auth.py b/src/auditor/auth.py
+index 29028d7..e6c3a8b 100644
+--- a/src/auditor/auth.py
++++ b/src/auditor/auth.py
+@@ -60,7 +60,7 @@ def parse_api_keys(raw: str, *, production: bool = False) -> dict[str, Principal
+         if len(parts) != 3:
+             raise ValueError(f"API key entry {i + 1}: expected id:role[+role]:key")
+         pid, roles_raw, key = (p.strip() for p in parts)
+-        if not pid or pid.casefold() in seen_ids:
++        if not pid or pid in seen_ids:
+             raise ValueError(f"API key entry {i + 1}: empty or duplicate principal id")
+         try:
+             roles = frozenset(Role(r.strip()) for r in roles_raw.split("+") if r.strip())

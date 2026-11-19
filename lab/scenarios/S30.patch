@@ -1,0 +1,39 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..923c50f 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -255,6 +255,11 @@ def evaluate(inv: ExtractedInvoice, facts: LedgerFacts) -> AuditResult:
+     return result
+ 
+ 
++def summarize_codes(findings: Iterable[Finding]) -> str:
++    """One-line summary for notifications, e.g. 'PO_UNKNOWN, VENDOR_UNKNOWN'."""
++    return ", ".join({f.code.value for f in findings})
++
++
+ def audit(inv: ExtractedInvoice, ledger: LedgerReader, cfg: RuleConfig | None = None) -> AuditResult:
+     """Convenience: the full deterministic path. This IS the fallback in M3."""
+     return evaluate(inv, gather_facts(inv, ledger, cfg))
+diff --git a/tests/test_rules_unit.py b/tests/test_rules_unit.py
+index 0d1463e..bc7726d 100644
+--- a/tests/test_rules_unit.py
++++ b/tests/test_rules_unit.py
+@@ -74,6 +74,18 @@ def test_clean_invoice_routes_to_human_approval() -> None:
+ 
+ 
+ # ---- fail-closed integrity --------------------------------------------------
++def test_summary_lists_each_code_once() -> None:
++    from auditor.domain.models import Finding
++    from auditor.rules.engine import summarize_codes
++
++    found = [
++        Finding(code=FindingCode.VENDOR_UNKNOWN, message="a"),
++        Finding(code=FindingCode.PO_UNKNOWN, message="b"),
++        Finding(code=FindingCode.PO_UNKNOWN, message="c"),
++    ]
++    assert summarize_codes(found) == "PO_UNKNOWN, VENDOR_UNKNOWN"
++
++
+ def test_unknown_vendor_blocks() -> None:
+     assert FindingCode.VENDOR_UNKNOWN in codes(invoice(), facts(vendor=None, rate_card=()))
+ 

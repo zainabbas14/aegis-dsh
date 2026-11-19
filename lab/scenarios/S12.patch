@@ -1,0 +1,12 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..5cd6845 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -173,7 +173,6 @@ def check_duplicates(inv: ExtractedInvoice, facts: LedgerFacts) -> Iterable[Find
+                 "prior_date": p.payment_date.isoformat(),
+             },
+         )
+-        return  # an exact duplicate subsumes the fuzzy signal
+     similar = [p for p in facts.same_amount_payments if p.invoice_number != inv.invoice_number]
+     if similar:
+         p = similar[0]

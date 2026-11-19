@@ -1,0 +1,12 @@
+diff --git a/src/auditor/agents/normalize.py b/src/auditor/agents/normalize.py
+index 6f2fa46..a1edbde 100644
+--- a/src/auditor/agents/normalize.py
++++ b/src/auditor/agents/normalize.py
+@@ -20,7 +20,6 @@ def money_renderings(value: Decimal) -> set[str]:
+ 
+ def date_renderings(d: date) -> set[str]:
+     return {
+-        d.isoformat(),
+         d.strftime("%m/%d/%Y"),
+         d.strftime("%d/%m/%Y"),
+         d.strftime("%d %b %Y"),

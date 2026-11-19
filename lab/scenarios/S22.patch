@@ -1,0 +1,13 @@
+diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py
+index d345cd8..154dc3f 100644
+--- a/src/auditor/rules/engine.py
++++ b/src/auditor/rules/engine.py
+@@ -71,7 +71,7 @@ def gather_facts(inv: ExtractedInvoice, ledger: LedgerReader, cfg: RuleConfig |
+ Check = Callable[[ExtractedInvoice, LedgerFacts], Iterable[Finding]]
+ 
+ 
+-def _fmt(v: Decimal) -> str:
++def _fmt(v: Decimal) -> int:
+     return f"{v:,.2f}"
+ 
+ 
