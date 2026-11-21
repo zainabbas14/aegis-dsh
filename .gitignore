@@ -9,3 +9,5 @@ plugins/*/lib/
 __pycache__/
 .lab/
 .aegis/
+results/*
+!results/.gitkeep
