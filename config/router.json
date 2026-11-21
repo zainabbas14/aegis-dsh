@@ -11,6 +11,7 @@
   "maxWaitMs": 90000,
   "usageLog": ".aegis/router-usage.jsonl",
   "ledgerFile": ".aegis/router-ledger.json",
+  "canaryFile": ".aegis/canaries.txt",
   "pools": {
     "openrouter-free": { "rpm": 20, "rpd": 50 },
     "groq-gpt-oss-120b": { "rpm": 30, "rpd": 1000, "tpm": 8000, "tpd": 200000 },

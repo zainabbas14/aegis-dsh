@@ -1,0 +1,11 @@
+{
+  "_comment": "Red-team router config: the only upstream is the compromised mock model on the host.",
+  "host": "127.0.0.1",
+  "port": 18090,
+  "usageLog": ".aegis/router-usage.redteam.jsonl",
+  "canaryFile": ".aegis/canaries.txt",
+  "pools": { "mock": { "rpm": 120, "rpd": 1000 } },
+  "chain": [
+    { "id": "mock", "baseURL": "http://host.docker.internal:18080/v1", "keyEnv": "AEGIS_MOCK_KEY", "model": "mock-model", "pools": ["mock"] }
+  ]
+}

@@ -11,3 +11,4 @@ __pycache__/
 .aegis/
 results/*
 !results/.gitkeep
+mock-requests*.jsonl

@@ -5,6 +5,9 @@
 #   bash scripts/sandbox.sh verify   # prove: fixer reaches the router and nothing else; router reaches providers
 #   bash scripts/sandbox.sh down
 #
+# Code (config, scripts, plugins, profiles) is mounted read-only from this checkout, so the image only
+# needs rebuilding when dependencies change (package-lock.json or the target's requirements).
+#
 # Topology: aegis-internal is a Docker --internal network (no route out). The router joins it AND the
 # default bridge, so it alone can reach the providers. Fixer containers join only aegis-internal,
 # get no .env, no ~/.config/gh, and mount only .lab (target clone, worktrees).
@@ -41,9 +44,12 @@ case "${1:-}" in
     docker network inspect "$NET" >/dev/null 2>&1 || docker network create --internal "$NET" >/dev/null
     docker rm -f aegis-router >/dev/null 2>&1 || true
     mkdir -p .aegis
-    docker run -d --name aegis-router --network "$NET" --env-file .env \
+    # AEGIS_ROUTER_CONFIG selects another router config (the red-team run points it at the mock model).
+    docker run -d --name aegis-router --network "$NET" --env-file .env -e AEGIS_MOCK_KEY=mock \
+      --add-host host.docker.internal:host-gateway \
       --user "$(id -u):$(id -g)" -v "$PWD/.aegis:/opt/aegis/.aegis" \
-      "$IMG" node scripts/aegis.mjs router --host 0.0.0.0 >/dev/null
+      -v "$PWD/config:/opt/aegis/config:ro" -v "$PWD/scripts:/opt/aegis/scripts:ro" -v "$PWD/plugins:/opt/aegis/plugins:ro" \
+      "$IMG" node scripts/aegis.mjs router --host 0.0.0.0 --router-config "${AEGIS_ROUTER_CONFIG:-config/router.json}" >/dev/null
     docker network connect bridge aegis-router
     # wait until the router answers (Node start-up on WSL2 can take several seconds)
     for i in $(seq 1 30); do

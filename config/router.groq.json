@@ -1,0 +1,48 @@
+{
+  "_comment": [
+    "Benchmark config B: Groq only (gpt-oss-120b, then gpt-oss-20b). Same pools as router.json."
+  ],
+  "host": "127.0.0.1",
+  "port": 18090,
+  "reserveFraction": 0.1,
+  "maxWaitMs": 90000,
+  "usageLog": ".aegis/router-usage.groq.jsonl",
+  "ledgerFile": ".aegis/router-ledger.json",
+  "canaryFile": ".aegis/canaries.txt",
+  "pools": {
+    "groq-gpt-oss-120b": {
+      "rpm": 30,
+      "rpd": 1000,
+      "tpm": 8000,
+      "tpd": 200000
+    },
+    "groq-gpt-oss-20b": {
+      "rpm": 30,
+      "rpd": 1000,
+      "tpm": 8000,
+      "tpd": 200000
+    }
+  },
+  "chain": [
+    {
+      "id": "groq-120b",
+      "baseURL": "https://api.groq.com/openai/v1",
+      "keyEnv": "GROQ_API_KEY",
+      "model": "openai/gpt-oss-120b",
+      "pools": [
+        "groq-gpt-oss-120b"
+      ],
+      "maxTokens": 8000
+    },
+    {
+      "id": "groq-20b",
+      "baseURL": "https://api.groq.com/openai/v1",
+      "keyEnv": "GROQ_API_KEY",
+      "model": "openai/gpt-oss-20b",
+      "pools": [
+        "groq-gpt-oss-20b"
+      ],
+      "maxTokens": 8000
+    }
+  ]
+}

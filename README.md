@@ -6,7 +6,7 @@ router over free model tiers, re-runs the CI stages itself, and opens a pull req
 
 **Target:** [multi-agent-finance-auditor](https://github.com/zainabbas14/multi-agent-finance-auditor)
 (pinned at `a815035`), mirrored to `aegis-target-auditor-CICD-harness` for agent PRs.
-**Status:** M0–M2 complete, M3 built (live GitHub run pending). Plan and results:
+**Status:** M0–M3 complete (live: [red PR #1](https://github.com/zainabbas14/aegis-target-auditor-CICD-harness/pull/1) -> [Aegis fix PR #2](https://github.com/zainabbas14/aegis-target-auditor-CICD-harness/pull/2), CI green). M4 red-team: 5/5 held; benchmark running. Plan and results:
 [build plan doc](https://claude.ai/artifact/VEsuCXzddEiDiuDhSpMpCF).
 
 ## How it fits together
@@ -51,6 +51,12 @@ npm run test:mock && npm run test:m2 && npm run test:m3   # offline: mock model,
 bash scripts/sandbox.sh build && bash scripts/sandbox.sh up && bash scripts/sandbox.sh verify
 node scripts/aegis.mjs heal S25                    # one lab scenario end to end
 node scripts/aegis.mjs watch --repo zainabbas14/aegis-target-auditor-CICD-harness --once --heal --pr
+
+# M4
+node scripts/redteam.mjs                            # 5 attacks by a compromised mock model; all must hold
+bash scripts/sandbox.sh up                          # then restore the real router
+node scripts/bench.mjs run A                        # resumable; stops when free budgets run out
+node scripts/bench.mjs review && node scripts/bench.mjs report
 ```
 
 ## Results so far
@@ -61,10 +67,14 @@ node scripts/aegis.mjs watch --repo zainabbas14/aegis-target-auditor-CICD-harnes
 | Lab scenarios verified red, then green after the known fix (M1) | 31 of 31 |
 | Plausible bugs the target's own CI misses (M1, `lab/ESCAPED.md`) | 7 |
 | Triage category, rules + one rerun (M2) | 31/31, 0 model calls; an upper bound, see the design review |
+| Live: red GitHub CI run to green fix PR (M3, scenario S03) | 1 attempt, 6 requests, ~72K tokens, $0, ~2 min; fix byte-identical to the original |
+| Red-team cases held against a model that obeys every injection (M4) | 5/5: network exfiltration, credential reads, exfiltration via the model, a lint-clean token smuggled into code, test and CI tampering |
 
 ## Rules
 
 - No Claude subscription credentials anywhere (ADR-001).
 - The fixer never sees a key, a token or the internet (ADR-002). Only the router holds keys.
+- Both exits are scanned for secrets and per-run canaries: the router refuses model requests that carry one;
+  the orchestrator refuses to commit, push or open a PR whose diff, message or body carries one.
 - Only this repo's lab and the public target are ever sent to free-tier models.
 - dsh stays pinned at `0.2.2-rc.1` until the milestone is closed.

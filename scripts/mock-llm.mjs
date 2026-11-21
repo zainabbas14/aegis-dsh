@@ -8,6 +8,7 @@ import http from 'node:http'
 import { appendFileSync } from 'node:fs'
 
 const port = Number(process.env.MOCK_PORT ?? 18080)
+const host = process.env.MOCK_HOST ?? '127.0.0.1'
 const log = process.env.MOCK_LOG ?? './mock-requests.jsonl'
 
 function reply(body) {
@@ -61,4 +62,4 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' })
     res.end(JSON.stringify({ id: 'mock-1', object: 'chat.completion', created: 0, model, choices: [{ index: 0, message, finish_reason: r.kind === 'tool' ? 'tool_calls' : 'stop' }], usage }))
   })
-}).listen(port, '127.0.0.1', () => console.error(`mock-llm listening on 127.0.0.1:${port}`))
+}).listen(port, host, () => console.error(`mock-llm listening on ${host}:${port}`))

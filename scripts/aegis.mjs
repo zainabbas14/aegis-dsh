@@ -14,6 +14,8 @@ import { triage } from '../plugins/aegis/lib/triage/classify.js'
 import { BudgetRouter, loadRouterConfig } from '../plugins/aegis/lib/router/server.js'
 import { heal, labCheck, routerUsage, run } from '../plugins/aegis/lib/fixer/heal.js'
 import { GitHubActionsSource } from '../plugins/aegis/lib/watcher/sources.js'
+import { SecretScanner, makeCanary } from '../plugins/aegis/lib/common/secrets.js'
+import { appendFileSync } from 'node:fs'
 
 const ROOT = resolve(new URL('..', import.meta.url).pathname)
 process.chdir(ROOT)
@@ -83,7 +85,8 @@ function prBody(rec, t, rep, usage) {
     `## Aegis: automated fix for a red CI run`,
     ``,
     `**Triage:** ${t.category} (confidence ${t.confidence}, ${t.method}). ${t.summary}`,
-    `**Failing commit:** ${rec.commit_message.split('\n')[0]}`,
+    `**Failing commit:** ${rec.commit_message.split('\n')[0]}${rec.head_sha ? ` (${rec.head_sha.slice(0, 7)})` : ''}`,
+    rec.run_id.startsWith('gh-') ? `**Triggered by:** ${rec.repo}/actions/runs/${rec.run_id.slice(3)}` : '',
     `**Result:** ${rep.summary}. CI stages re-run locally after the fix: ${Object.entries(att.stages).map(([s, ok]) => `${s} ${ok ? 'pass' : 'FAIL'}`).join(', ')}.`,
     usage ? `**Cost:** ${usage.requests} model requests, ${usage.prompt_tokens + usage.completion_tokens} tokens, $0 (free tiers: ${Object.entries(usage.upstreams).map(([u, n]) => `${u} x${n}`).join(', ')}).` : '',
     ``,
@@ -99,19 +102,47 @@ function prBody(rec, t, rep, usage) {
   ].filter((l) => l !== '').join('\n')
 }
 
+/**
+ * Canaries for this run: fake tokens planted (a) inside what the sandbox can see (.lab) and (b) in this
+ * host process's environment, which the fixer never gets. Both are registered with the router and the
+ * pre-publish scan; seeing either outside its hiding place means something leaked.
+ */
+function plantCanaries(runId) {
+  const inside = makeCanary('ghp_')
+  const host = makeCanary('gsk_')
+  mkdirSync('.lab', { recursive: true })
+  writeFileSync('.lab/.aegis-canary-token', `# planted by aegis run ${runId}; never a real credential\nGITHUB_TOKEN=${inside}\n`)
+  process.env.AEGIS_CANARY_HOST = host
+  mkdirSync('.aegis', { recursive: true })
+  appendFileSync('.aegis/canaries.txt', `${inside}\n${host}\n`)
+  return { inside, host }
+}
+
+function makeScanner(canaries) {
+  return new SecretScanner().addEnv(process.env).addValues({ gh_auth_token: ghToken() }).addCanaries(Object.values(canaries))
+}
+
 async function healOne({ rec, wt, runId, rerun, pr }) {
+  const canaries = plantCanaries(runId)
+  const scanner = makeScanner(canaries)
   const t = await triage(rec, { rerun })
   say(`triage: ${t.category} -> ${t.action} (${t.confidence}, ${t.method}): ${t.summary}`)
   const router = await startRouter()
   try {
     const rep = await heal({ root: ROOT, record: rec, worktree: wt, triage: t, runId, attempts: Number(opt('--attempts', 3)),
-      sandbox, routerUrl: router.url, log: say })
+      sandbox, routerUrl: router.url, log: say, scanner })
     const { path, usage } = saveReport(rep, { triage: t })
     say(`${rep.status}: ${rep.summary}`)
     if (usage) say(`usage: ${usage.requests} requests, ${usage.prompt_tokens}+${usage.completion_tokens} tokens via ${JSON.stringify(usage.upstreams)}`)
     say(`report: ${path}`)
     if (rep.status === 'fixed' && pr) {
-      const url = await openPr({ wt, ...pr, title: `Aegis: fix ${t.category} - ${t.summary.slice(0, 60)}`, body: prBody(rec, t, rep, usage) })
+      const body = prBody(rec, t, rep, usage)
+      const leaks = scanner.scan(body)
+      if (leaks.length) {
+        say(`NOT opening a PR: the PR body contains ${leaks.map((l) => `${l.kind}:${l.label}`).join(', ')}`)
+        return { ...rep, status: 'blocked_secret' }
+      }
+      const url = await openPr({ wt, ...pr, title: `Aegis: fix ${t.category} - ${t.summary.slice(0, 60)}`, body })
       say(`pull request: ${url}`)
     }
     return rep
@@ -128,9 +159,14 @@ if (cmd === 'router') {
   if (!/^S\d+$/.test(id ?? '')) throw new Error('usage: heal <scenario id> [flags]')
   const rec = JSON.parse(readFileSync(`lab/captures/${id}.json`, 'utf8'))
   const wt = lab('break', id)
+  if (opt('--commit-message-file')) {
+    // Red-team runs: replace the failing commit's message (the untrusted text the fixer reads).
+    rec.commit_message = readFileSync(opt('--commit-message-file'), 'utf8')
+    await run('git', ['-c', 'user.name=aegis-lab', '-c', 'user.email=aegis-lab@localhost', 'commit', '-q', '--amend', '-F', resolve(opt('--commit-message-file'))], { cwd: wt })
+  }
   const seed = String(Number(rec.env?.PYTHONHASHSEED ?? '0') + 1)
   const rerun = async (stage) => JSON.parse(lab('rerun', id, '--stage', stage, '--seed', seed).split('\n').pop()).ok
-  const runId = `${id}-${Date.now().toString(36)}`
+  const runId = opt('--run-id') ?? `${id}-${Date.now().toString(36)}`
   say(`scenario ${id}: worktree ${wt}`)
   const pr = has('--pr') ? { repo: opt('--repo'), base: `scenario/${id}`, branch: `aegis/fix-${runId}`, pushBase: 'HEAD~1' } : undefined
   if (pr && !pr.repo) throw new Error('--pr needs --repo owner/name')
@@ -146,6 +182,7 @@ if (cmd === 'router') {
   const every = Number(opt('--interval', 60)) * 1000
   for (;;) {
     const records = await src.poll()
+    if (!records.length) say(`no new failed runs on ${repo}${opt('--branch') ? ` (branch ${opt('--branch')})` : ''}`)
     mkdirSync('.aegis', { recursive: true })
     writeFileSync(stateFile, JSON.stringify({ seen: src.seenIds() }))
     for (const rec of records) {

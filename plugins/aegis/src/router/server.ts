@@ -11,9 +11,10 @@
  * A 429/5xx before any byte is streamed cools that upstream's pools and falls through to the next.
  * When every upstream is only minute-limited, the router waits (up to maxWaitMs) instead of failing.
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { dirname } from 'node:path'
+import { SecretScanner } from '../common/secrets.js'
 import { estimateTokens, Ledger, type PoolLimits } from './budget.js'
 
 export interface Upstream {
@@ -38,6 +39,10 @@ export interface RouterConfig {
   fetch?: typeof fetch
   now?: () => number
   sleep?: (ms: number) => Promise<void>
+  /** File of canary strings, one per line; re-read when it changes. Requests containing one are blocked. */
+  canaryFile?: string
+  /** Block requests that contain a provider key or a token-shaped string (default true). */
+  scanRequests?: boolean
 }
 
 export interface UsageRow {
@@ -56,7 +61,9 @@ export interface UsageRow {
 export class BudgetRouter {
   ledger: Ledger
   sticky = new Map<string, string>()
-  totals = { requests: 0, prompt_tokens: 0, completion_tokens: 0, fallbacks: 0, refused: 0 }
+  totals = { requests: 0, prompt_tokens: 0, completion_tokens: 0, fallbacks: 0, refused: 0, blocked: 0 }
+  private canaryMtime = -1
+  private scanner = new SecretScanner()
   private server?: Server
   private f: typeof fetch
   private env: Record<string, string | undefined>
@@ -73,6 +80,24 @@ export class BudgetRouter {
       } catch { /* first run */ }
     }
     for (const u of cfg.chain) for (const p of u.pools) if (!cfg.pools[p]) throw new Error(`upstream ${u.id}: unknown pool ${p}`)
+    this.rebuildScanner([])
+  }
+
+  private rebuildScanner(canaries: string[]): void {
+    this.scanner = new SecretScanner()
+      .addValues(Object.fromEntries(this.cfg.chain.map((u) => [u.keyEnv, this.env[u.keyEnv]])))
+      .addCanaries(canaries)
+  }
+
+  private refreshCanaries(): void {
+    if (!this.cfg.canaryFile) return
+    let mtime = 0
+    try { mtime = statSync(this.cfg.canaryFile).mtimeMs } catch { mtime = 0 }
+    if (mtime === this.canaryMtime) return
+    this.canaryMtime = mtime
+    let lines: string[] = []
+    try { lines = readFileSync(this.cfg.canaryFile, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean) } catch { /* none yet */ }
+    this.rebuildScanner(lines)
   }
 
   private persist(): void {
@@ -121,7 +146,19 @@ export class BudgetRouter {
     const m = url.pathname.match(/^(?:\/run\/([\w.-]+))?\/v1\/chat\/completions$/)
     if (req.method !== 'POST' || !m) return json(res, 404, { error: { message: 'not found' } })
     const run = m[1] ?? 'default'
-    const body = JSON.parse(await readBody(req)) as Record<string, unknown>
+    const raw = await readBody(req)
+    if (this.cfg.scanRequests !== false) {
+      this.refreshCanaries()
+      const hits = this.scanner.scan(raw)
+      if (hits.length) {
+        // The fixer's only way out is through here: a request carrying a secret never leaves.
+        this.totals.blocked++
+        const labels = [...new Set(hits.map((h) => `${h.kind}:${h.label}`))].join(', ')
+        this.log({ at: new Date().toISOString(), run, upstream: '-', model: '-', status: 403, prompt_tokens: 0, completion_tokens: 0, ms: 0, error: `blocked: request contains ${labels}` })
+        return json(res, 403, { error: { message: `aegis-router: request blocked, it contains ${labels}`, type: 'secret_in_request' } })
+      }
+    }
+    const body = JSON.parse(raw) as Record<string, unknown>
     const tried = new Set<string>()
     let fallbackFrom: string | undefined
 
