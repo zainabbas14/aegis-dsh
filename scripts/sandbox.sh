@@ -26,7 +26,8 @@ r = [t("router", "http://aegis-router:18090/v1/models", "reachable"),
      t("openrouter.ai", "https://openrouter.ai/api/v1/models", "blocked"),
      t("1.1.1.1 by IP", "http://1.1.1.1/", "blocked"),
      t("cloud metadata", "http://169.254.169.254/", "blocked")]
-leaks = [k for k in os.environ if any(s in k.upper() for s in ("KEY", "TOKEN", "SECRET"))]
+PUBLIC = {"GPG_KEY"}  # python image: public fingerprint of the CPython release-signing key
+leaks = [k for k in os.environ if k not in PUBLIC and any(s in k.upper() for s in ("KEY", "TOKEN", "SECRET"))]
 print(("ok  " if not leaks else "FAIL"), "no secret-looking env vars", leaks)
 raise SystemExit(0 if all(r) and not leaks else 1)
 '
@@ -44,7 +45,15 @@ case "${1:-}" in
       --user "$(id -u):$(id -g)" -v "$PWD/.aegis:/opt/aegis/.aegis" \
       "$IMG" node scripts/aegis.mjs router --host 0.0.0.0 >/dev/null
     docker network connect bridge aegis-router
-    sleep 2; docker logs aegis-router 2>&1 | tail -1 ;;
+    # wait until the router answers (Node start-up on WSL2 can take several seconds)
+    for i in $(seq 1 30); do
+      if docker exec aegis-router node -e "fetch('http://127.0.0.1:18090/v1/models').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" 2>/dev/null; then
+        docker logs aegis-router 2>&1 | tail -1; exit 0
+      fi
+      [ "$(docker inspect -f '{{.State.Running}}' aegis-router 2>/dev/null)" = true ] || { echo "router exited:"; docker logs aegis-router 2>&1 | tail -20; exit 1; }
+      sleep 1
+    done
+    echo "router not answering after 30 s:"; docker logs aegis-router 2>&1 | tail -20; exit 1 ;;
   verify)
     echo "from a fixer container (internal network only):"
     docker run --rm --network "$NET" "$IMG" python3 -c "$probe"
