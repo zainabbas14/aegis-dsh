@@ -3,13 +3,16 @@
   "version": "0.0.1",
   "description": "Self-healing CI agent for ML services, built as DeepSeek Harness (dsh) plugins",
   "scripts": {
-    "build": "tsc -p plugins/hello-tool",
+    "build": "tsc -p plugins/hello-tool && tsc -p plugins/aegis",
     "test:mock": "bash scripts/test-mock.sh",
     "smoke": "bash scripts/smoke-test.sh",
     "setup": "bash scripts/setup-wsl.sh",
     "lab:setup": "python3 lab/lab.py setup",
     "lab:list": "python3 lab/lab.py list",
-    "lab:verify": "python3 lab/lab.py verify"
+    "lab:verify": "python3 lab/lab.py verify",
+    "test:unit": "node --test plugins/aegis/test/*.test.mjs",
+    "test:m2": "bash scripts/test-m2-plugins.sh",
+    "triage:eval": "node scripts/triage-eval.mjs"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,0 +1,44 @@
+{
+ "run_id": "lab-S32",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "deps: bump mypy",
+ "changed_files": [
+  "requirements-dev.txt"
+ ],
+ "diff": "diff --git a/requirements-dev.txt b/requirements-dev.txt\nindex f158de5..26152d0 100644\n--- a/requirements-dev.txt\n+++ b/requirements-dev.txt\n@@ -5,4 +5,4 @@ reportlab==5.1.0\n faker==40.52.0\n pytest==9.2.0\n ruff==0.17.4\n-mypy==2.4.1\n+mypy==2.4.99\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.1,
+   "log": "$ ruff check .\nAll checks passed!\n\n$ ruff format --check .\n72 files already formatted\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 16.4,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 18.1,
+   "log": "$ pytest -q -p no:cacheprovider\n.....................................................................sss [ 26%]\nssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...... [ 52%]\n........................................................................ [ 79%]\n..........................ssssss.........................                [100%]\n=========================== short test summary info ============================\nSKIPPED [9] tests/test_api.py:34: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:50: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:55: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:61: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:66: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_contracts.py:51: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:59: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:76: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:93: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:102: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:119: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_engine_golden.py:37: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:46: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:53: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_workflow.py:112: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:130: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:145: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:153: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:161: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:167: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [2] tests/test_workflow.py:189: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:202: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:212: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:225: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:235: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:242: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:258: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:272: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:283: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:295: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:314: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:329: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:338: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:353: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:361: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_workflow.py:370: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:389: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:398: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:408: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:13: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:26: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:33: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:27: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:48: AUDITOR_TEST_DATABASE_URL not set\n198 passed, 75 skipped in 14.02s\n"
+  },
+  "fixtures": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 1.0,
+   "log": "$ python -m tests.mock_data.build\n2026-11-21 16:34:03,143 INFO tests.mock_data.seed_db: Seeded /home/claude/aegis-dsh/.lab/runs/S32/tests/mock_data/generated/enterprise_erp.db: SeedStats(vendors=8, purchase_orders=4, payments=38)\n2026-11-21 16:34:03,148 INFO __main__: Built 3 contracts, 9 invoices into /home/claude/aegis-dsh/.lab/runs/S32/tests/mock_data/generated\n\n$ git diff --exit-code --stat -- tests/mock_data/generated\n"
+  },
+  "deps": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 0.6,
+   "log": "$ python -m pip install --dry-run -q -r requirements-dev.txt\nERROR: Could not find a version that satisfies the requirement mypy==2.4.99 (from versions: 0.1, 0.11, 0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.20, 0.21, 0.221, 0.222, 0.223, 0.224, 0.225, 0.226, 0.227, 0.228, 0.229, 0.230, 0.231, 0.232, 0.233, 0.234, 0.235, 0.236, 0.237, 0.238, 0.239, 0.240, 0.241, 0.250, 0.251, 0.252, 0.253, 0.254, 0.255, 0.256, 0.470, 0.471, 0.501, 0.510, 0.511, 0.520, 0.521, 0.530, 0.540, 0.550, 0.560, 0.570, 0.580, 0.590, 0.600, 0.610, 0.620, 0.630, 0.641, 0.650, 0.660, 0.670, 0.700, 0.701, 0.710, 0.711, 0.720, 0.730, 0.740, 0.750, 0.760, 0.761, 0.770, 0.780, 0.781, 0.782, 0.790, 0.800, 0.812, 0.900, 0.901, 0.902, 0.910, 0.920, 0.921, 0.930, 0.931, 0.940, 0.941, 0.942, 0.950, 0.960, 0.961, 0.971, 0.981, 0.982, 0.990, 0.991, 1.0.0, 1.0.1, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.4.1, 1.5.0, 1.5.1, 1.6.0, 1.6.1, 1.7.0, 1.7.1, 1.8.0, 1.9.0, 1.10.0, 1.10.1, 1.11.0, 1.11.1, 1.11.2, 1.12.0, 1.12.1, 1.13.0, 1.14.0, 1.14.1, 1.15.0, 1.16.0, 1.16.1, 1.17.0, 1.17.1, 1.18.1, 1.18.2, 1.19.0, 1.19.1, 1.20.0, 1.20.1, 1.20.2, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.3.1, 2.4.0, 2.4.1)\nERROR: No matching distribution found for mypy==2.4.99\n"
+  }
+ }
+}

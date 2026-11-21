@@ -1,0 +1,38 @@
+{
+ "run_id": "lab-S25",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "rules: prep for env-configurable windows",
+ "changed_files": [
+  "src/auditor/rules/engine.py"
+ ],
+ "diff": "diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py\nindex d345cd8..2e58dbd 100644\n--- a/src/auditor/rules/engine.py\n+++ b/src/auditor/rules/engine.py\n@@ -14,6 +14,7 @@ logged inputs alone - which is what an auditor will ask for.\n from __future__ import annotations\n \n import logging\n+import os\n import re\n from collections.abc import Callable, Iterable\n from datetime import timedelta\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 0.0,
+   "log": "$ ruff check .\nF401 [*] `os` imported but unused\n  --> src/auditor/rules/engine.py:17:8\n   |\n16 | import logging\n17 | import os\n   |        ^^\n18 | import re\n19 | from collections.abc import Callable, Iterable\n   |\nhelp: Remove unused import: `os`\n   |\n16 | import logging\n   - import os\n17 | import re\n   |\n\nFound 1 error.\n[*] 1 fixable with `--fix`.\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.6,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.4,
+   "log": "$ pytest -q -p no:cacheprovider\n.....................................................................sss [ 26%]\nssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...... [ 52%]\n........................................................................ [ 79%]\n..........................ssssss.........................                [100%]\n=========================== short test summary info ============================\nSKIPPED [9] tests/test_api.py:34: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:50: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:55: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:61: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:66: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_contracts.py:51: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:59: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:76: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:93: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:102: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:119: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_engine_golden.py:37: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:46: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:53: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_workflow.py:112: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:130: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:145: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:153: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:161: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:167: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [2] tests/test_workflow.py:189: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:202: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:212: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:225: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:235: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:242: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:258: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:272: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:283: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:295: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:314: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:329: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:338: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:353: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:361: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_workflow.py:370: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:389: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:398: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:408: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:13: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:26: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:33: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:27: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:48: AUDITOR_TEST_DATABASE_URL not set\n198 passed, 75 skipped in 11.77s\n"
+  },
+  "fixtures": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 1.0,
+   "log": "$ python -m tests.mock_data.build\n2026-11-21 16:27:11,970 INFO tests.mock_data.seed_db: Seeded /home/claude/aegis-dsh/.lab/runs/S25/tests/mock_data/generated/enterprise_erp.db: SeedStats(vendors=8, purchase_orders=4, payments=38)\n2026-11-21 16:27:11,972 INFO __main__: Built 3 contracts, 9 invoices into /home/claude/aegis-dsh/.lab/runs/S25/tests/mock_data/generated\n\n$ git diff --exit-code --stat -- tests/mock_data/generated\n"
+  }
+ }
+}

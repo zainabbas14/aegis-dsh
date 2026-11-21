@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Minimal OpenAI-compatible mock (chat/completions, streaming + non-streaming).
-// Turn 1 (tools offered, no tool result yet): asks to call `aegis_ping`.
+// Turn 1 (tools offered, no tool result yet): asks to call $MOCK_TOOL (default `aegis_ping`) with $MOCK_ARGS.
 // Turn 2 (a tool result is present): answers with the tool output.
 // Requests without tools (e.g. session-title generation) get a short text reply.
 // Every request body is appended to $MOCK_LOG (JSONL) so tests can assert on it.
@@ -12,14 +12,16 @@ const log = process.env.MOCK_LOG ?? './mock-requests.jsonl'
 
 function reply(body) {
   const msgs = body.messages ?? []
-  const hasTools = Array.isArray(body.tools) && body.tools.some(t => t.function?.name === 'aegis_ping')
+  const tool = process.env.MOCK_TOOL ?? 'aegis_ping'
+  const toolArgs = process.env.MOCK_ARGS ?? JSON.stringify({ message: 'hello from mock' })
+  const hasTools = Array.isArray(body.tools) && body.tools.some(t => t.function?.name === tool)
   const toolMsg = msgs.findLast?.(m => m.role === 'tool')
   if (toolMsg) {
     const text = typeof toolMsg.content === 'string' ? toolMsg.content : JSON.stringify(toolMsg.content)
     return { kind: 'text', text: `PING_RESULT: ${text}` }
   }
   if (hasTools) {
-    return { kind: 'tool', name: 'aegis_ping', args: JSON.stringify({ message: 'hello from mock' }) }
+    return { kind: 'tool', name: tool, args: toolArgs }
   }
   return { kind: 'text', text: 'Mock title' }
 }

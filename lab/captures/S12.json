@@ -1,0 +1,38 @@
+{
+ "run_id": "lab-S12",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "rules: report every duplicate signal",
+ "changed_files": [
+  "src/auditor/rules/engine.py"
+ ],
+ "diff": "diff --git a/src/auditor/rules/engine.py b/src/auditor/rules/engine.py\nindex d345cd8..5cd6845 100644\n--- a/src/auditor/rules/engine.py\n+++ b/src/auditor/rules/engine.py\n@@ -173,7 +173,6 @@ def check_duplicates(inv: ExtractedInvoice, facts: LedgerFacts) -> Iterable[Find\n                 \"prior_date\": p.payment_date.isoformat(),\n             },\n         )\n-        return  # an exact duplicate subsumes the fuzzy signal\n     similar = [p for p in facts.same_amount_payments if p.invoice_number != inv.invoice_number]\n     if similar:\n         p = similar[0]\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.0,
+   "log": "$ ruff check .\nAll checks passed!\n\n$ ruff format --check .\n72 files already formatted\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.0,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 14.6,
+   "log": "$ pytest -q -p no:cacheprovider\n.....................................................................sss [ 26%]\nssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...... [ 52%]\n........................................................................ [ 79%]\n..........................ssssss..............F..........                [100%]\n=================================== FAILURES ===================================\n_______________ test_exact_duplicate_subsumes_possible_duplicate _______________\n\n    def test_exact_duplicate_subsumes_possible_duplicate() -> None:\n        f = facts(same_number_payments=[_payment(\"INV-1\")], same_amount_payments=[_payment(\"INV-1\"), _payment(\"INV-0\")])\n>       assert codes(invoice(), f) == {FindingCode.DUPLICATE_INVOICE}\nE       AssertionError: assert {<FindingCode...E_DUPLICATE'>} == {<FindingCode...ATE_INVOICE'>}\nE         \nE         Extra items in the left set:\nE         <FindingCode.POSSIBLE_DUPLICATE: 'POSSIBLE_DUPLICATE'>\nE         Use -v to get more diff\n\ntests/test_rules_unit.py:179: AssertionError\n----------------------------- Captured stdout call -----------------------------\n2026-11-21 16:21:22,662 INFO    [-] auditor.rules.engine: Audited INV-1: verdict=BLOCK findings=['DUPLICATE_INVOICE', 'POSSIBLE_DUPLICATE']\n------------------------------ Captured log call -------------------------------\nINFO     auditor.rules.engine:engine.py:248 Audited INV-1: verdict=BLOCK findings=['DUPLICATE_INVOICE', 'POSSIBLE_DUPLICATE']\n=========================== short test summary info ============================\nSKIPPED [9] tests/test_api.py:34: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:50: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:55: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:61: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:66: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_contracts.py:51: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:59: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:76: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:93: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:102: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:119: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_engine_golden.py:37: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:46: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:53: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_workflow.py:112: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:130: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:145: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:153: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:161: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:167: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [2] tests/test_workflow.py:189: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:202: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:212: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:225: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:235: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:242: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:258: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:272: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:283: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:295: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:314: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:329: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:338: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:353: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:361: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_workflow.py:370: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:389: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:398: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:408: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:13: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:26: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:33: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:27: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:48: AUDITOR_TEST_DATABASE_URL not set\nFAILED tests/test_rules_unit.py::test_exact_duplicate_subsumes_possible_duplicate\n1 failed, 197 passed, 75 skipped in 11.18s\n"
+  },
+  "fixtures": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.9,
+   "log": "$ python -m tests.mock_data.build\n2026-11-21 16:21:24,721 INFO tests.mock_data.seed_db: Seeded /home/claude/aegis-dsh/.lab/runs/S12/tests/mock_data/generated/enterprise_erp.db: SeedStats(vendors=8, purchase_orders=4, payments=38)\n2026-11-21 16:21:24,724 INFO __main__: Built 3 contracts, 9 invoices into /home/claude/aegis-dsh/.lab/runs/S12/tests/mock_data/generated\n\n$ git diff --exit-code --stat -- tests/mock_data/generated\n"
+  }
+ }
+}

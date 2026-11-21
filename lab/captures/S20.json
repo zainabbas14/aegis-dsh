@@ -1,0 +1,38 @@
+{
+ "run_id": "lab-S20",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "auth: compare principal ids exactly",
+ "changed_files": [
+  "src/auditor/auth.py"
+ ],
+ "diff": "diff --git a/src/auditor/auth.py b/src/auditor/auth.py\nindex 29028d7..e6c3a8b 100644\n--- a/src/auditor/auth.py\n+++ b/src/auditor/auth.py\n@@ -60,7 +60,7 @@ def parse_api_keys(raw: str, *, production: bool = False) -> dict[str, Principal\n         if len(parts) != 3:\n             raise ValueError(f\"API key entry {i + 1}: expected id:role[+role]:key\")\n         pid, roles_raw, key = (p.strip() for p in parts)\n-        if not pid or pid.casefold() in seen_ids:\n+        if not pid or pid in seen_ids:\n             raise ValueError(f\"API key entry {i + 1}: empty or duplicate principal id\")\n         try:\n             roles = frozenset(Role(r.strip()) for r in roles_raw.split(\"+\") if r.strip())\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.0,
+   "log": "$ ruff check .\nAll checks passed!\n\n$ ruff format --check .\n72 files already formatted\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.0,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 16.0,
+   "log": "$ pytest -q -p no:cacheprovider\n.....................................................................sss [ 26%]\nssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...... [ 52%]\n.....................................F.................................. [ 79%]\n..........................ssssss.........................                [100%]\n=================================== FAILURES ===================================\n_ test_parse_api_keys_rejects[bea:clerk:aaaaaaaaaaaaaaaa,BEA:analyst:bbbbbbbbbbbbbbbb-duplicate principal] _\n\nraw = 'bea:clerk:aaaaaaaaaaaaaaaa,BEA:analyst:bbbbbbbbbbbbbbbb'\nerror = 'duplicate principal'\n\n    @pytest.mark.parametrize(\n        (\"raw\", \"error\"),\n        [\n            (\"bea:clerk\", \"expected id:role\"),\n            (\"bea:janitor:aaaaaaaaaaaaaaaa\", \"unknown role\"),\n            (\"bea:clerk:aaaaaaaaaaaaaaaa,BEA:analyst:bbbbbbbbbbbbbbbb\", \"duplicate principal\"),\n            (\"bea:clerk:aaaaaaaaaaaaaaaa,ana:analyst:aaaaaaaaaaaaaaaa\", \"reused\"),\n            (\"bea:clerk:short\", \"at least 16\"),\n        ],\n    )\n    def test_parse_api_keys_rejects(raw: str, error: str) -> None:\n>       with pytest.raises(ValueError, match=error):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests/test_config_logging.py:105: Failed\n=========================== short test summary info ============================\nSKIPPED [9] tests/test_api.py:34: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:50: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:55: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:61: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:66: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_contracts.py:51: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:59: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:76: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:93: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:102: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:119: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_engine_golden.py:37: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:46: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:53: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_workflow.py:112: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:130: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:145: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:153: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:161: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:167: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [2] tests/test_workflow.py:189: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:202: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:212: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:225: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:235: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:242: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:258: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:272: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:283: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:295: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:314: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:329: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:338: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:353: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:361: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_workflow.py:370: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:389: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:398: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:408: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:13: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:26: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:33: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:27: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:48: AUDITOR_TEST_DATABASE_URL not set\nFAILED tests/test_config_logging.py::test_parse_api_keys_rejects[bea:clerk:aaaaaaaaaaaaaaaa,BEA:analyst:bbbbbbbbbbbbbbbb-duplicate principal]\n1 failed, 197 passed, 75 skipped in 12.59s\n"
+  },
+  "fixtures": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 1.1,
+   "log": "$ python -m tests.mock_data.build\n2026-11-21 16:24:33,490 INFO tests.mock_data.seed_db: Seeded /home/claude/aegis-dsh/.lab/runs/S20/tests/mock_data/generated/enterprise_erp.db: SeedStats(vendors=8, purchase_orders=4, payments=38)\n2026-11-21 16:24:33,492 INFO __main__: Built 3 contracts, 9 invoices into /home/claude/aegis-dsh/.lab/runs/S20/tests/mock_data/generated\n\n$ git diff --exit-code --stat -- tests/mock_data/generated\n"
+  }
+ }
+}

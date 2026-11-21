@@ -1,0 +1,14 @@
+# M2 overlay: run the CI watcher. Apply after aegis.patch.yml.
+#   dsh headless --patch ./profiles/aegis.patch.yml --patch ./profiles/watch.patch.yml "..."
+# Source `lab` replays lab/captures/*.json; `github` polls a repository's failed Actions runs.
+
+- insert:
+    - id: ci-watcher
+      name: ../plugins/aegis/lib/watcher/plugin.js
+      config:
+        source: !!js process.env.AEGIS_WATCH_SOURCE ?? 'lab'
+        capturesDir: !!js process.env.AEGIS_CAPTURES_DIR ?? 'lab/captures'
+        repo: !!js process.env.AEGIS_WATCH_REPO ?? 'zainabbas14/aegis-target-auditor'
+        tokenEnv: GITHUB_TOKEN
+        intervalMs: !!js Number(process.env.AEGIS_WATCH_INTERVAL_MS ?? 60000)
+        stateFile: .aegis/watcher-state.json

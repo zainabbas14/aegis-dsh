@@ -62,3 +62,14 @@
 - insert:
     - id: aegis-hello
       name: ../plugins/hello-tool/lib/index.js
+    # M2: triage as a tool (and as a listener for ci-watcher events, see watch.patch.yml).
+    # Rules-only unless AEGIS_TRIAGE_LLM_KEY_ENV names a set key.
+    - id: aegis-triage
+      name: ../plugins/aegis/lib/triage/plugin.js
+      config:
+        journal: !!js process.env.AEGIS_TRIAGE_JOURNAL ?? '.aegis/triage.jsonl'
+        llmThreshold: 0.6
+        llm:
+          baseURL: !!js process.env.AEGIS_TRIAGE_LLM_BASE_URL ?? 'https://api.groq.com/openai/v1'
+          apiKeyEnv: !!js process.env.AEGIS_TRIAGE_LLM_KEY_ENV ?? 'GROQ_API_KEY'
+          model: !!js process.env.AEGIS_TRIAGE_LLM_MODEL ?? 'openai/gpt-oss-20b'

@@ -15,17 +15,30 @@ index d345cd8..923c50f 100644
      """Convenience: the full deterministic path. This IS the fallback in M3."""
      return evaluate(inv, gather_facts(inv, ledger, cfg))
 diff --git a/tests/test_rules_unit.py b/tests/test_rules_unit.py
-index 0d1463e..bc7726d 100644
+index 0d1463e..dc8ba10 100644
 --- a/tests/test_rules_unit.py
 +++ b/tests/test_rules_unit.py
-@@ -74,6 +74,18 @@ def test_clean_invoice_routes_to_human_approval() -> None:
+@@ -13,13 +13,14 @@ from auditor.domain.enums import SEVERITY, FindingCode, PaymentStatus, Verdict,
+ from auditor.domain.models import (
+     ExtractedInvoice,
+     ExtractedLineItem,
++    Finding,
+     LedgerFacts,
+     PaymentRecord,
+     PurchaseOrderRecord,
+     RateCardEntry,
+     VendorRecord,
+ )
+-from auditor.rules.engine import evaluate, resolve_rate_entry
++from auditor.rules.engine import evaluate, resolve_rate_entry, summarize_codes
+ 
+ D = Decimal
+ VENDOR = VendorRecord(
+@@ -74,6 +75,15 @@ def test_clean_invoice_routes_to_human_approval() -> None:
  
  
  # ---- fail-closed integrity --------------------------------------------------
 +def test_summary_lists_each_code_once() -> None:
-+    from auditor.domain.models import Finding
-+    from auditor.rules.engine import summarize_codes
-+
 +    found = [
 +        Finding(code=FindingCode.VENDOR_UNKNOWN, message="a"),
 +        Finding(code=FindingCode.PO_UNKNOWN, message="b"),

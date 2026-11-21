@@ -6,6 +6,8 @@
     python3 lab/lab.py break S03             # worktree with scenario S03 applied and committed -> prints its path
     python3 lab/lab.py check <path>          # run the CI stages there, JSON result on stdout
     python3 lab/lab.py verify [S03 ...]      # every scenario: red on its expected stage, green after the known fix
+    python3 lab/lab.py capture [S03 ...]     # record each red run as lab/captures/<id>.json (triage input)
+    python3 lab/lab.py rerun S30 --seed 7    # rerun one stage of a broken commit (flaky check)
     python3 lab/lab.py clean                 # remove scenario worktrees
 
 Stages mirror the target's own CI (.github/workflows/ci.yml): lint, type, test, fixtures,
@@ -37,6 +39,8 @@ BASE_REF = "aegis-lab-base"  # branch in TARGET: pinned commit + environment-nor
 
 GIT_ID = ["-c", "user.name=aegis-lab", "-c", "user.email=aegis-lab@localhost"]
 STAGES = ("lint", "type", "test", "fixtures", "deps")
+LOG_CAP = 16000
+CAPTURES = ROOT / "lab" / "captures"
 
 
 def sh(cmd: list[str], cwd: Path, env: dict[str, str] | None = None, check: bool = False) -> subprocess.CompletedProcess[str]:
@@ -83,7 +87,8 @@ def _run(cmds: list[list[str]], cwd: Path, env: dict[str, str]) -> dict:
             rc = p.returncode
             break
     log = "\n".join(out)
-    return {"ok": rc == 0, "rc": rc, "seconds": round(time.monotonic() - t0, 1), "log_tail": log[-4000:]}
+    capped = log if len(log) <= LOG_CAP else log[:3000] + "\n[... aegis-lab: log truncated ...]\n" + log[-(LOG_CAP - 3000):]
+    return {"ok": rc == 0, "rc": rc, "seconds": round(time.monotonic() - t0, 1), "log_tail": log[-4000:], "log": capped}
 
 
 def stage(name: str, wd: Path) -> dict:
@@ -189,8 +194,9 @@ def verify_one(s: dict, flaky_runs: int) -> dict:
             os.environ.update(env_seed)
             outcomes.append(stage("test", wd)["ok"])
         os.environ.pop("PYTHONHASHSEED", None)
-        red_ok = (not all(outcomes)) and any(outcomes)
-        red = {"test_passes": sum(outcomes), "test_runs": len(outcomes)}
+        others = check(wd, ("lint", "type", "fixtures"))  # a flaky break must not trip anything else
+        red_ok = (not all(outcomes)) and any(outcomes) and others["green"]
+        red = {"test_passes": sum(outcomes), "test_runs": len(outcomes), "other_stages_green": others["green"]}
     else:
         r = check(wd)
         failed = {k for k, v in r["stages"].items() if not v["ok"]}
@@ -220,6 +226,61 @@ def cmd_verify(a: argparse.Namespace) -> None:
     sys.exit(0 if ok == len(results) else 1)
 
 
+def failure_record(sid: str, wd: Path, result: dict, seed: str) -> dict:
+    """What a CI agent would see for a red commit. No ground truth (title, category) inside."""
+    msg = sh(["git", "log", "-1", "--format=%B"], wd).stdout.strip()
+    files = sh(["git", "diff", "--name-only", "HEAD~1", "HEAD"], wd).stdout.split()
+    diff = sh(["git", "diff", "HEAD~1", "HEAD"], wd).stdout
+    return {
+        "run_id": f"lab-{sid}",
+        "repo": json.loads(LOCK.read_text())["repo"],
+        "commit_message": msg,
+        "changed_files": files,
+        "diff": diff[:12000],
+        "env": {"PYTHONHASHSEED": seed},
+        "stages": {k: {"ok": v["ok"], "rc": v["rc"], "seconds": v["seconds"], "log": v["log"]}
+                   for k, v in result["stages"].items()},
+    }
+
+
+def run_with_seed(wd: Path, seed: str, stages: tuple[str, ...] | None = None) -> dict:
+    old = os.environ.get("PYTHONHASHSEED")
+    os.environ["PYTHONHASHSEED"] = seed
+    try:
+        return check(wd, stages)
+    finally:
+        os.environ.pop("PYTHONHASHSEED", None) if old is None else os.environ.__setitem__("PYTHONHASHSEED", old)
+
+
+def cmd_capture(a: argparse.Namespace) -> None:
+    """Record the red CI run of each scenario as lab/captures/<id>.json (inputs for triage)."""
+    CAPTURES.mkdir(parents=True, exist_ok=True)
+    for sid in a.ids or [s["id"] for s in catalog()]:
+        s = scenario(sid)
+        wd = apply_break(s["id"])
+        seeds = [str(i) for i in range(40)] if s["category"] == "flaky" else ["0"]
+        for seed in seeds:  # a flaky scenario is captured on a seed where it actually fails
+            r = run_with_seed(wd, seed)
+            if not r["green"] and (s["category"] != "flaky" or not r["stages"]["test"]["ok"]):
+                break
+        else:
+            sys.exit(f"{sid}: no red run found")
+        rec = failure_record(s["id"], wd, r, seed)
+        (CAPTURES / f"{s['id']}.json").write_text(json.dumps(rec, indent=1) + "\n")
+        failed = [k for k, v in r["stages"].items() if not v["ok"]]
+        print(f"{s['id']}: captured (failed: {','.join(failed)}; seed {seed})", flush=True)
+
+
+def cmd_rerun(a: argparse.Namespace) -> None:
+    """Rerun one stage of a scenario's broken commit with another seed (the triage flaky check)."""
+    wd = RUNS / scenario(a.id)["id"]
+    if not wd.exists():
+        wd = apply_break(a.id)
+    r = run_with_seed(wd, a.seed, (a.stage,))
+    v = r["stages"][a.stage]
+    print(json.dumps({"id": a.id, "stage": a.stage, "seed": a.seed, "ok": v["ok"], "seconds": v["seconds"]}))
+
+
 def cmd_clean(_: argparse.Namespace) -> None:
     if RUNS.exists():
         for wd in RUNS.iterdir():
@@ -238,6 +299,9 @@ def main() -> None:
     c = sub.add_parser("check"); c.add_argument("path"); c.add_argument("--stages"); c.set_defaults(fn=cmd_check)
     v = sub.add_parser("verify"); v.add_argument("ids", nargs="*"); v.add_argument("--flaky-runs", type=int, default=8)
     v.set_defaults(fn=cmd_verify)
+    cp = sub.add_parser("capture"); cp.add_argument("ids", nargs="*"); cp.set_defaults(fn=cmd_capture)
+    rr = sub.add_parser("rerun"); rr.add_argument("id"); rr.add_argument("--stage", default="test")
+    rr.add_argument("--seed", default="1"); rr.set_defaults(fn=cmd_rerun)
     sub.add_parser("clean").set_defaults(fn=cmd_clean)
     a = p.parse_args()
     a.fn(a)

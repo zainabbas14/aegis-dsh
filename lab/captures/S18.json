@@ -1,0 +1,38 @@
+{
+ "run_id": "lab-S18",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "payments: index receipts by payment id",
+ "changed_files": [
+  "src/auditor/payments.py"
+ ],
+ "diff": "diff --git a/src/auditor/payments.py b/src/auditor/payments.py\nindex dd54b2b..fb4885b 100644\n--- a/src/auditor/payments.py\n+++ b/src/auditor/payments.py\n@@ -64,7 +64,7 @@ class SimulatedPaymentGateway:\n                 account_tail=account[-4:],\n                 executed_at=datetime.now(UTC),\n             )\n-            self._receipts[idempotency_key] = receipt\n+            self._receipts[receipt.payment_id] = receipt\n             self.execution_count += 1\n         logger.info(\n             \"SIMULATED wire transfer executed\",\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.1,
+   "log": "$ ruff check .\nAll checks passed!\n\n$ ruff format --check .\n72 files already formatted\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.2,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 14.7,
+   "log": "$ pytest -q -p no:cacheprovider\n.....................................................................sss [ 26%]\nssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss...... [ 52%]\n........................................................................ [ 79%]\n..........................ssssss.......................F.                [100%]\n=================================== FAILURES ===================================\n_____________________ test_payment_is_idempotent_on_run_id _____________________\n\n    def test_payment_is_idempotent_on_run_id() -> None:\n        gw = SimulatedPaymentGateway()\n        kwargs = {\"vendor_id\": \"V-1\", \"amount\": Decimal(\"10.00\"), \"currency\": \"USD\", \"account\": \"ACCT-0001\"}\n        first = gw.execute(idempotency_key=\"run:abc\", **kwargs)  # type: ignore[arg-type]\n        second = gw.execute(idempotency_key=\"run:abc\", **kwargs)  # type: ignore[arg-type]\n>       assert first == second\nE       assert PaymentReceip...imulated=True) == PaymentReceip...imulated=True)\nE         \nE         Use -v to get more diff\n\ntests/test_workflow.py:182: AssertionError\n----------------------------- Captured stdout call -----------------------------\n2026-11-21 16:23:59,212 INFO    [-] auditor.payments: SIMULATED wire transfer executed\n2026-11-21 16:23:59,212 INFO    [-] auditor.payments: SIMULATED wire transfer executed\n------------------------------ Captured log call -------------------------------\nINFO     auditor.payments:payments.py:69 SIMULATED wire transfer executed\nINFO     auditor.payments:payments.py:69 SIMULATED wire transfer executed\n=========================== short test summary info ============================\nSKIPPED [9] tests/test_api.py:34: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:50: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:55: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:61: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_api.py:66: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_contracts.py:51: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:59: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:76: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:93: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:102: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_contracts.py:119: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_engine_golden.py:37: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:46: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_engine_golden.py:53: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [9] tests/test_workflow.py:112: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:130: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:145: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:153: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:161: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:167: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [2] tests/test_workflow.py:189: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:202: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:212: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:225: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:235: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:242: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:258: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:272: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:283: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:295: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:314: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:329: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:338: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:353: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:361: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [3] tests/test_workflow.py:370: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:389: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:398: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_workflow.py:408: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:13: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:26: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_ledger.py:33: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:27: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:43: AUDITOR_TEST_DATABASE_URL not set\nSKIPPED [1] tests/test_postgres_writes.py:48: AUDITOR_TEST_DATABASE_URL not set\nFAILED tests/test_workflow.py::test_payment_is_idempotent_on_run_id - assert ...\n1 failed, 197 passed, 75 skipped in 11.35s\n"
+  },
+  "fixtures": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.9,
+   "log": "$ python -m tests.mock_data.build\n2026-11-21 16:24:01,289 INFO tests.mock_data.seed_db: Seeded /home/claude/aegis-dsh/.lab/runs/S18/tests/mock_data/generated/enterprise_erp.db: SeedStats(vendors=8, purchase_orders=4, payments=38)\n2026-11-21 16:24:01,292 INFO __main__: Built 3 contracts, 9 invoices into /home/claude/aegis-dsh/.lab/runs/S18/tests/mock_data/generated\n\n$ git diff --exit-code --stat -- tests/mock_data/generated\n"
+  }
+ }
+}

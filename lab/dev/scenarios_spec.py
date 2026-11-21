@@ -150,10 +150,10 @@ SCENARIOS: list[dict] = [
 
 
 def audit(inv: ExtractedInvoice"""),
+                ed("tests/test_rules_unit.py", "from auditor.rules.engine import evaluate, resolve_rate_entry",
+                   "from auditor.rules.engine import evaluate, resolve_rate_entry, summarize_codes"),
+                ed("tests/test_rules_unit.py", "    ExtractedLineItem,\n    LedgerFacts,", "    ExtractedLineItem,\n    Finding,\n    LedgerFacts,"),
                 ed("tests/test_rules_unit.py", "def test_unknown_vendor_blocks() -> None:", """def test_summary_lists_each_code_once() -> None:
-    from auditor.domain.models import Finding
-    from auditor.rules.engine import summarize_codes
-
     found = [
         Finding(code=FindingCode.VENDOR_UNKNOWN, message="a"),
         Finding(code=FindingCode.PO_UNKNOWN, message="b"),

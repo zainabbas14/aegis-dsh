@@ -1,0 +1,38 @@
+{
+ "run_id": "lab-S06",
+ "repo": "https://github.com/zainabbas14/multi-agent-finance-auditor",
+ "commit_message": "domain: reduce false blocks on vendor bank updates",
+ "changed_files": [
+  "src/auditor/domain/enums.py"
+ ],
+ "diff": "diff --git a/src/auditor/domain/enums.py b/src/auditor/domain/enums.py\nindex 58ae2a0..b0f5812 100644\n--- a/src/auditor/domain/enums.py\n+++ b/src/auditor/domain/enums.py\n@@ -47,7 +47,7 @@ SEVERITY: MappingProxyType[FindingCode, Severity] = MappingProxyType(\n         FindingCode.POSSIBLE_DUPLICATE: Severity.REVIEW,\n         FindingCode.ARITHMETIC_MISMATCH: Severity.BLOCK,\n         FindingCode.PO_BUDGET_EXCEEDED: Severity.BLOCK,\n-        FindingCode.REMIT_TO_MISMATCH: Severity.BLOCK,\n+        FindingCode.REMIT_TO_MISMATCH: Severity.REVIEW,\n         FindingCode.VENDOR_UNKNOWN: Severity.BLOCK,\n         FindingCode.PO_UNKNOWN: Severity.BLOCK,\n         FindingCode.PO_VENDOR_MISMATCH: Severity.BLOCK,\n",
+ "env": {
+  "PYTHONHASHSEED": "0"
+ },
+ "stages": {
+  "lint": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 0.1,
+   "log": "$ ruff check .\nAll checks passed!\n\n$ ruff format --check .\n72 files already formatted\n"
+  },
+  "type": {
+   "ok": true,
+   "rc": 0,
+   "seconds": 15.2,
+   "log": "$ mypy\nSuccess: no issues found in 66 source files\n"
+  },
+  "test": {
+   "ok": false,
+   "rc": 4,
+   "seconds": 2.1,
+   "log": "$ pytest -q -p no:cacheprovider\nImportError while loading conftest '/home/claude/aegis-dsh/.lab/runs/S06/tests/conftest.py'.\ntests/conftest.py:13: in <module>\n    from tests.mock_data.build import build\ntests/mock_data/build.py:23: in <module>\n    from tests.mock_data.fixtures import CONTRACTS, SCENARIOS, Scenario, vendor_by_id\ntests/mock_data/fixtures.py:410: in <module>\n    Scenario(\nE   pydantic_core._pydantic_core.ValidationError: 1 validation error for Scenario\nE     Value error, S07_remit_to_changed: findings imply REVIEW, spec says BLOCK [type=value_error, input_value={'scenario_id': 'S07_remi... verified out-of-band.'}, input_type=dict]\nE       For further information visit https://errors.pydantic.dev/2.14/v/value_error\n"
+  },
+  "fixtures": {
+   "ok": false,
+   "rc": 1,
+   "seconds": 0.3,
+   "log": "$ python -m tests.mock_data.build\nTraceback (most recent call last):\n  File \"<frozen runpy>\", line 203, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/claude/aegis-dsh/.lab/runs/S06/tests/mock_data/build.py\", line 23, in <module>\n    from tests.mock_data.fixtures import CONTRACTS, SCENARIOS, Scenario, vendor_by_id\n  File \"/home/claude/aegis-dsh/.lab/runs/S06/tests/mock_data/fixtures.py\", line 410, in <module>\n    Scenario(\n    ~~~~~~~~^\n        scenario_id=\"S07_remit_to_changed\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<16 lines>...\n        \"classic business-email-compromise signal. Must be verified out-of-band.\",\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ),\n    ^\n  File \"/home/claude/aegis-dsh/.lab/venv/lib/python3.13/site-packages/pydantic/main.py\", line 280, in __init__\n    validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)\npydantic_core._pydantic_core.ValidationError: 1 validation error for Scenario\n  Value error, S07_remit_to_changed: findings imply REVIEW, spec says BLOCK [type=value_error, input_value={'scenario_id': 'S07_remi... verified out-of-band.'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\n"
+  }
+ }
+}
