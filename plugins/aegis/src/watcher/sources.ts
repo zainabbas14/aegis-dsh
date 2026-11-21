@@ -149,6 +149,8 @@ export class GitHubActionsSource implements FailureSource {
       changed_files: files.map((f) => f.filename),
       diff: files.map((f) => `--- a/${f.filename}\n+++ b/${f.filename}\n${f.patch ?? ''}`).join('\n').slice(0, 12000),
       stages,
+      head_sha: run.head_sha,
+      branch: run.head_branch,
     }
   }
 }

@@ -20,6 +20,9 @@ export interface FailureRecord {
   diff: string
   env?: Record<string, string>
   stages: Partial<Record<Stage, StageResult>>
+  /** Set by sources that know them (GitHub): the failing commit and its branch. */
+  head_sha?: string
+  branch?: string
 }
 
 export type Category =

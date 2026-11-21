@@ -31,8 +31,8 @@ Harness (dsh) is a developer preview with expected breaking changes.
    refused. Claude Code is used only by the developer, interactively, to write this code.
 4. **Plugins** are local TypeScript Cordis plugins mounted by path through the overlay
    (`insert` rows), compiled with `tsc`. Each declares `engines.dsh` to match the pinned runtime.
-5. **Quotas** are recorded in `config/quotas.yaml` as data, not code, so a provider that
-   changes or disappears is a config edit. The M3 router will read this file.
+5. **Quotas** are recorded in `config/router.json` (originally `config/quotas.yaml`) as data, not code, so a provider that
+   changes or disappears is a config edit. The M3 budget router reads it (ADR-002).
 6. **Testing without spending quota:** `scripts/mock-llm.mjs` is a local OpenAI-compatible
    mock. `npm run test:mock` checks plugin loading and the full tool-call round trip offline.
 

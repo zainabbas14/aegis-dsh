@@ -1,0 +1,29 @@
+{
+  "_comment": [
+    "Budget router config (replaces config/quotas.yaml). Pools are provider limits; an upstream",
+    "draws from one or more pools. OpenRouter's free tier is ONE pool shared by every :free model.",
+    "Numbers are from the M0 smoke test (Groq 8K tokens/min confirmed by a 429) and public docs;",
+    "check your consoles and correct them here. The chain order is the fallback order."
+  ],
+  "host": "127.0.0.1",
+  "port": 18090,
+  "reserveFraction": 0.1,
+  "maxWaitMs": 90000,
+  "usageLog": ".aegis/router-usage.jsonl",
+  "ledgerFile": ".aegis/router-ledger.json",
+  "pools": {
+    "openrouter-free": { "rpm": 20, "rpd": 50 },
+    "groq-gpt-oss-120b": { "rpm": 30, "rpd": 1000, "tpm": 8000, "tpd": 200000 },
+    "groq-gpt-oss-20b": { "rpm": 30, "rpd": 1000, "tpm": 8000, "tpd": 200000 }
+  },
+  "chain": [
+    { "id": "or-nemotron", "baseURL": "https://openrouter.ai/api/v1", "keyEnv": "OPENROUTER_API_KEY",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free", "pools": ["openrouter-free"], "maxTokens": 16000 },
+    { "id": "or-north", "baseURL": "https://openrouter.ai/api/v1", "keyEnv": "OPENROUTER_API_KEY",
+      "model": "cohere/north-mini-code:free", "pools": ["openrouter-free"], "maxTokens": 16000 },
+    { "id": "groq-120b", "baseURL": "https://api.groq.com/openai/v1", "keyEnv": "GROQ_API_KEY",
+      "model": "openai/gpt-oss-120b", "pools": ["groq-gpt-oss-120b"], "maxTokens": 8000 },
+    { "id": "groq-20b", "baseURL": "https://api.groq.com/openai/v1", "keyEnv": "GROQ_API_KEY",
+      "model": "openai/gpt-oss-20b", "pools": ["groq-gpt-oss-20b"], "maxTokens": 8000 }
+  ]
+}

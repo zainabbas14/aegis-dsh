@@ -1,0 +1,29 @@
+# Aegis fixer + router image.
+#  - fixer: runs dsh on a worktree, on the internal network only (no internet, no credentials)
+#  - router: same image, holds the API keys, joins both networks
+# Python 3.12 matches the target's CI. Build with: bash scripts/sandbox.sh build
+FROM node:22-bookworm-slim AS node
+
+FROM python:3.12-slim-bookworm
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+ && apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /opt/aegis
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund
+
+# The target repo's tools (ruff, mypy, pytest) and runtime deps, so the fixer can run CI stages itself.
+COPY .lab/target/requirements.txt .lab/target/requirements-dev.txt /tmp/target/
+RUN pip install --no-cache-dir -r /tmp/target/requirements-dev.txt
+
+COPY plugins ./plugins
+COPY profiles ./profiles
+COPY config ./config
+COPY scripts ./scripts
+RUN chmod -R a+rX /opt/aegis
+ENV PATH=/opt/aegis/node_modules/.bin:$PATH \
+    DSH_HOME=/tmp/dsh-home \
+    PYTHONDONTWRITEBYTECODE=1

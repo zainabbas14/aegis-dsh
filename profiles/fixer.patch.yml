@@ -1,0 +1,36 @@
+# Fixer overlay. Apply after aegis.patch.yml. Used only by the heal loop.
+# - The only model route is the local budget router; the router holds the API keys,
+#   so AEGIS_ROUTER_KEY is a placeholder and no provider key reaches this process.
+# - Web tools and sub-agents are off: the fixer works on the worktree and nothing else.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      aegis-router:
+        displayName: Aegis budget router
+        apiKeyEnv: AEGIS_ROUTER_KEY
+        api: openai-completions
+        baseURL: !!js process.env.AEGIS_ROUTER_URL ?? 'http://127.0.0.1:18090/v1'
+        retryPolicy:
+          mode: normal
+          maxRetries: 3
+          backoff:
+            initialDelayMs: 5000
+            maxDelayMs: 30000
+        models:
+          - id: aegis-auto
+            name: Aegis auto (budget-routed)
+            # Smallest context in the chain (gpt-oss: 131K); keep a margin.
+            contextWindow: 120000
+            maxTokens: 8000
+            reasoningEfforts: false
+
+- id: agent-default-model
+  config:
+    provider: aegis-router
+    model: aegis-auto
+
+- id: tool-web
+  disabled: true
+- id: tool-subagent
+  disabled: true

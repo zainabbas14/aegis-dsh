@@ -12,7 +12,10 @@
     "lab:verify": "python3 lab/lab.py verify",
     "test:unit": "node --test plugins/aegis/test/*.test.mjs",
     "test:m2": "bash scripts/test-m2-plugins.sh",
-    "triage:eval": "node scripts/triage-eval.mjs"
+    "triage:eval": "node scripts/triage-eval.mjs",
+    "test:m3": "bash scripts/test-m3-offline.sh",
+    "sandbox": "bash scripts/sandbox.sh",
+    "aegis": "node scripts/aegis.mjs"
   },
   "license": "MIT",
   "dependencies": {

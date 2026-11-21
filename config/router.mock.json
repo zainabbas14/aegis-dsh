@@ -1,0 +1,10 @@
+{
+  "_comment": "Test-only router config: one upstream, the local mock model (scripts/mock-llm.mjs).",
+  "host": "127.0.0.1",
+  "port": 0,
+  "usageLog": ".aegis/router-usage.mock.jsonl",
+  "pools": { "mock": { "rpm": 60, "rpd": 500 } },
+  "chain": [
+    { "id": "mock", "baseURL": "http://127.0.0.1:18080/v1", "keyEnv": "AEGIS_MOCK_KEY", "model": "mock-model", "pools": ["mock"] }
+  ]
+}
