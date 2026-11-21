@@ -79,6 +79,7 @@ for (const s of chosen) {
 const n = rows.length
 const acc = rows.filter((r) => r.correct).length
 const hits = rows.filter((r) => r.file_hit).length
+const lowConf = rows.filter((r) => r.method === 'rules' && r.confidence < 0.6).map((r) => r.id)
 const llmCalls = rows.reduce((a, r) => a + r.llm_calls, 0)
 const reruns = rows.reduce((a, r) => a + r.reruns, 0)
 const mode = [providerName ? `${flag('--force-llm') ? 'force-' : ''}llm-${providerName}` : 'rules', flag('--no-rerun') ? 'norerun' : 'rerun'].join('-')
@@ -88,6 +89,7 @@ for (const r of rows) { byCat[r.truth] ??= [0, 0]; byCat[r.truth][1]++; if (r.co
 const md = [
   `# Triage evaluation: ${mode}`, '',
   `Scenarios: ${n}. Category correct: **${acc}/${n}**. Top suspect file correct: **${hits}/${n}**.`,
+  `Rules decisions below 0.6 confidence (parser gaps, routed to the LLM when one is set): ${lowConf.length ? lowConf.join(', ') : 'none'}.`,
   `Model calls: ${llmCalls} (${(llmCalls / Math.max(n, 1)).toFixed(2)} per scenario), tokens: ${usage.prompt_tokens} in / ${usage.completion_tokens} out. Reruns: ${reruns}.`, '',
   '| Truth category | Correct |', '| --- | --- |',
   ...Object.entries(byCat).map(([c, [ok, all]]) => `| ${c} | ${ok}/${all} |`), '',
@@ -95,7 +97,7 @@ const md = [
   ...rows.map((r) => `| ${r.id} | ${r.truth} | ${r.correct ? r.got : `**${r.got}**`} | ${r.method} | ${r.confidence} | \`${r.top1_file}\` | ${r.file_hit ? 'yes' : '**no**'} |`),
 ].join('\n')
 mkdirSync('results', { recursive: true })
-writeFileSync(`results/triage-eval-${mode}.json`, JSON.stringify({ mode, n, acc, hits, llmCalls, reruns, usage, rows }, null, 1))
+writeFileSync(`results/triage-eval-${mode}.json`, JSON.stringify({ mode, n, acc, hits, lowConf, llmCalls, reruns, usage, rows }, null, 1))
 writeFileSync(`results/triage-eval-${mode}.md`, md + '\n')
-console.log(`\n${mode}: category ${acc}/${n}, top file ${hits}/${n}, model calls ${llmCalls}, reruns ${reruns}`)
+console.log(`\n${mode}: category ${acc}/${n}, top file ${hits}/${n}, low-confidence ${lowConf.length}, model calls ${llmCalls}, reruns ${reruns}`)
 console.log(`report: results/triage-eval-${mode}.md`)

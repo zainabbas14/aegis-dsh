@@ -75,7 +75,7 @@ export function decideByRules(rec: FailureRecord, failed: Stage[], signals: Sign
   }
 
   if (failed.includes('test')) {
-    const f = signals.filter((s) => s.kind === 'pytest-failed' || s.kind === 'pytest-error')
+    const f = signals.filter((s) => s.kind === 'pytest-failed' || s.kind === 'pytest-error' || s.kind === 'pytest-collection')
     if (failed.includes('lint')) notes.push('lint also fails; often a symptom of the same change (e.g. an unused variable)')
     if (failed.includes('fixtures')) notes.push('generated fixtures also differ; regenerate after the code fix')
     if (f.length === 0) {

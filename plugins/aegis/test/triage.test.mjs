@@ -43,6 +43,22 @@ test('pytest failures, tracebacks and marker config errors', () => {
   assert.ok(s.some((x) => x.kind === 'traceback' && x.file === 'src/auditor/rules/engine.py'))
 })
 
+test('real-world shapes: parametrized ids with spaces, conftest errors, new ruff format output', () => {
+  const failed = parseTest('FAILED tests/test_config_logging.py::test_parse_api_keys_rejects[bea:clerk:x,BEA:analyst:y-duplicate principal]')
+  assert.equal(failed[0].test, 'test_parse_api_keys_rejects[bea:clerk:x,BEA:analyst:y-duplicate principal]')
+  const conftest = parseTest([
+    "ImportError while loading conftest '/w/runs/S06/tests/conftest.py'.",
+    'tests/mock_data/fixtures.py:410: in <module>',
+    '    Scenario(',
+    'E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Scenario',
+  ].join('\n'))
+  assert.equal(conftest[0].kind, 'pytest-collection')
+  assert.equal(conftest[0].file, 'tests/mock_data/fixtures.py')
+  assert.match(conftest[0].code, /ValidationError/)
+  const fmt = parseLint('unformatted: File would be reformatted\n  --> src/auditor/payments.py:47:23\n   |')
+  assert.deepEqual([fmt[0].kind, fmt[0].file, fmt[0].line], ['ruff-format', 'src/auditor/payments.py', 47])
+})
+
 test('pip and fixture diff', () => {
   assert.equal(parseDeps('ERROR: No matching distribution found for mypy==2.4.99')[0].test, 'mypy==2.4.99')
   const f = parseFixtures(' tests/mock_data/generated/invoices/S01.pdf | Bin 2304 -> 2310 bytes\n 1 file changed')
