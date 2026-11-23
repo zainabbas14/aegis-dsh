@@ -71,7 +71,7 @@ async function runConfig(name) {
     } else {
       const { log } = await heal(s.id, cfg, runId)
       const usage = usageFor(cfg, runId)
-      if (usage.some((u) => u.status === 429 && /out of budget|exhausted/.test(u.error ?? '')) && !/fixed: fixed/.test(log)) {
+      if (/budget: stopped/.test(log) || (usage.some((u) => u.status === 429 && /out of budget|exhausted/.test(u.error ?? '')) && !/fixed: fixed/.test(log))) {
         say(`${s.id}: the router is out of budget; stopping. Rerun the same command later to resume.`)
         break
       }

@@ -74,7 +74,7 @@ export interface AttemptReport {
 export interface HealReport {
   run_id: string
   category: Triage['category']
-  status: 'fixed' | 'not_fixed' | 'skipped' | 'relabelled_flaky' | 'blocked_secret'
+  status: 'fixed' | 'not_fixed' | 'skipped' | 'relabelled_flaky' | 'blocked_secret' | 'budget'
   attempts: AttemptReport[]
   commit?: string
   diff?: string
@@ -149,6 +149,14 @@ export async function heal(o: HealOptions): Promise<HealReport> {
     log(`attempt ${n}: running the fixer`)
     const t0 = Date.now()
     const p = await runDsh(o, fixerPrompt(o.record, t, feedback))
+    if (/every upstream is out of budget/.test(p.stdout + p.stderr)) {
+      // The router refused: no model ever answered, so this is not a failed fix. Leave the scenario for later.
+      await revert(o.worktree, (await changes(o.worktree)).map((c) => c.path))
+      report.status = 'budget'
+      report.summary = `stopped on attempt ${n}: the router is out of budget (no model answered)`
+      log(report.summary)
+      return report
+    }
     const changed = await changes(o.worktree)
     const g = guard(t.category, changed)
     if (!g.ok) {
