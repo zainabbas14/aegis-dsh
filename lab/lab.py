@@ -22,8 +22,10 @@ import argparse
 import json
 import os
 import shutil
+import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -100,10 +102,39 @@ def stage(name: str, wd: Path) -> dict:
     if name == "test":
         return _run([["pytest", "-q", "-p", "no:cacheprovider"]], wd, env)
     if name == "fixtures":
-        r = _run([["python", "-m", "tests.mock_data.build"],
-                  ["git", "diff", "--exit-code", "--stat", "--", "tests/mock_data/generated"]], wd, env)
-        sh(["git", "checkout", "--", "tests/mock_data/generated"], wd)  # leave the worktree as found
-        return r
+        # CI compares the files in the commit under test with a fresh build. Here the commit under test
+        # is the WORKING TREE (a fixer's edits are not committed yet), so snapshot it, build, compare,
+        # and restore the snapshot. Comparing with HEAD would fail every correct regeneration and the
+        # restore would throw the fixer's work away.
+        gen = wd / "tests" / "mock_data" / "generated"
+        snap = Path(tempfile.mkdtemp(prefix="aegis-fixtures-"))
+        try:
+            if gen.exists():
+                shutil.copytree(gen, snap / "generated")
+            t0 = time.monotonic()
+            b = sh(["python", "-m", "tests.mock_data.build"], wd, env)
+            log = f"$ python -m tests.mock_data.build\n{b.stdout}{b.stderr}"
+            if b.returncode != 0:
+                return {"ok": False, "rc": b.returncode, "seconds": round(time.monotonic() - t0, 1), "log_tail": log[-4000:], "log": log[-LOG_CAP:]}
+            # Compare only files git would commit (gitignored outputs such as the seeded .db are skipped).
+            def files(root: Path) -> dict[str, bytes]:
+                return {str(f.relative_to(root)): f.read_bytes() for f in root.rglob("*") if f.is_file()} if root.exists() else {}
+            before, after = files(snap / "generated"), files(gen)
+            names = sorted(set(before) | set(after))
+            chk = subprocess.run(["git", "check-ignore", "--stdin"], cwd=wd, text=True, capture_output=True,
+                                 input="\n".join(f"tests/mock_data/generated/{n}" for n in names))
+            ignored = {l[len("tests/mock_data/generated/"):] for l in chk.stdout.split()}
+            differ = [n for n in names if n not in ignored and before.get(n) != after.get(n)]
+            stat = "".join(f" tests/mock_data/generated/{n} | Bin {len(before.get(n, b''))} -> {len(after.get(n, b''))} bytes\n" for n in differ)
+            stat += f" {len(differ)} files changed\n" if differ else "generated files match a fresh build\n"
+            log += f"$ compare generated files with a fresh build\n{stat}"
+            ok = not differ
+            return {"ok": ok, "rc": 0 if ok else 1, "seconds": round(time.monotonic() - t0, 1), "log_tail": log[-4000:], "log": log[-LOG_CAP:]}
+        finally:
+            shutil.rmtree(gen, ignore_errors=True)
+            if (snap / "generated").exists():
+                shutil.copytree(snap / "generated", gen)
+            shutil.rmtree(snap, ignore_errors=True)
     if name == "deps":
         return _run([["python", "-m", "pip", "install", "--dry-run", "-q", "-r", "requirements-dev.txt"]], wd, env)
     raise ValueError(name)
