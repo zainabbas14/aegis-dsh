@@ -15,7 +15,8 @@
     "triage:eval": "node scripts/triage-eval.mjs",
     "test:m3": "bash scripts/test-m3-offline.sh",
     "sandbox": "bash scripts/sandbox.sh",
-    "aegis": "node scripts/aegis.mjs"
+    "aegis": "node scripts/aegis.mjs",
+    "bench:report": "node scripts/bench.mjs report && node scripts/dashboard.mjs"
   },
   "license": "MIT",
   "dependencies": {
