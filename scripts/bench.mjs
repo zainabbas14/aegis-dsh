@@ -143,12 +143,12 @@ function report() {
     const r = rows(c)
     if (!r.length) continue
     if (!CONFIGS[c].router) continue
-    lines.push(`## Config ${c} by difficulty and category`, '', '| Group | Fixed |', '| --- | --- |')
+    lines.push(`## Config ${c} by difficulty and category`, '', '| Group | Resolved (fixed, or flaky correctly left alone) |', '| --- | --- |')
     const groups = [...['easy', 'medium', 'hard'].map((d) => [d, (y) => y.difficulty === d]),
       ...[...new Set(r.map((y) => y.category))].map((k) => [k, (y) => y.category === k])]
     for (const [label, f] of groups) {
       const x = r.filter(f)
-      if (x.length) lines.push(`| ${label} | ${x.filter((y) => y.status === 'fixed').length}/${x.length} |`)
+      if (x.length) lines.push(`| ${label} | ${x.filter((y) => y.status === 'fixed' || (y.category === 'flaky' && (y.status === 'skipped' || y.status === 'relabelled_flaky'))).length}/${x.length} |`)
     }
     lines.push('')
   }
